@@ -25,6 +25,7 @@ export default function App() {
           <Stack.Screen name="Notification" component={NotificationScreen} />
           <Stack.Screen name='Guide' component={GuideScreen} />
           <Stack.Screen name="Success" component={SuccessScreen} />
+          <Stack.Screen name="CandidatesInfo" component={require('./screens/CandidatesInfoScreen').default} />
         </Stack.Navigator>
       </NavigationContainer>
     </AuthProvider>
