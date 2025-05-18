@@ -27,7 +27,7 @@ const handleLogin = async () => {
         if (response.ok) {
           setToken(data.token);
           Alert.alert('Login Successful');
-          navigation.navigate('Vote');
+          navigation.navigate('Home');
         } else {
           Alert.alert('Login Failed', data.non_field_errors ? data.non_field_errors.join(', ') : 'Invalid credentials');
         }
