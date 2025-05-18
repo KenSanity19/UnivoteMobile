@@ -17,7 +17,7 @@ const ProfileScreen = ({ navigation }) => {
     }
     const fetchProfile = async () => {
       try {
-        const response = await fetch('http://192.168.1.7:8000/api/users/me/', {
+        const response = await fetch('http://10.0.0.34:8000/api/users/me/', {
           headers: {
             Authorization: `Token ${token}`,
           },
@@ -60,7 +60,7 @@ const ProfileScreen = ({ navigation }) => {
     <View style={styles.container}>
       <View style={styles.profileHeader}>
         <View style={styles.profilePictureContainer}>
-          <Icon name="user-circle" size={80} color="black" />
+          <Icon name="user-circle" size={240} color="black" />
         </View>
         <TouchableOpacity style={styles.changePictureButton}>
           <Text style={styles.buttonText}>Change profile picture</Text>
@@ -72,10 +72,11 @@ const ProfileScreen = ({ navigation }) => {
       </View>
 
       <View style={styles.infoContainer}>
-        <Text style={styles.infoText}><Text style={styles.label}>Username: </Text>{profile.username}</Text>
+        <Text style={styles.infoText}><Text style={styles.label}>Name: </Text>{profile.first_name} {profile.last_name}</Text>
+        <Text style={styles.infoText}><Text style={styles.label}>Mobile Number: </Text>{profile.mobile_number || 'N/A'}</Text>
+        <Text style={styles.infoText}><Text style={styles.label}>Student ID: </Text>{profile.student_id || 'N/A'}</Text>
+        <Text style={styles.infoText}><Text style={styles.label}>Age: </Text>{profile.age || 'N/A'}</Text>
         <Text style={styles.infoText}><Text style={styles.label}>Email: </Text>{profile.email}</Text>
-        <Text style={styles.infoText}><Text style={styles.label}>First Name: </Text>{profile.first_name}</Text>
-        <Text style={styles.infoText}><Text style={styles.label}>Last Name: </Text>{profile.last_name}</Text>
         <Text style={styles.verifiedText}>Verified <Icon name="check" size={16} color="green" /></Text>
       </View>
 

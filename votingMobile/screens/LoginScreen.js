@@ -12,9 +12,9 @@ const LoginScreen = ({ navigation }) => {
   const [rememberMe, setRememberMe] = useState(false);
   const { setToken } = useContext(AuthContext);
 
-  const handleLogin = async () => {
+const handleLogin = async () => {
     try {
-      const response = await fetch('http://192.168.1.7:8000/api/api-token-auth/', {
+      const response = await fetch('http://10.0.0.34:8000/api/api-token-auth/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

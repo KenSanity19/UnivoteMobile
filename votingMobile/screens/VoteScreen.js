@@ -27,7 +27,7 @@ const VoteScreen = ({ navigation }) => {
   useEffect(() => {
     const fetchCandidates = async () => {
       try {
-        const response = await fetch('http://192.168.1.7:8000/api/candidates/', {
+        const response = await fetch('http://10.0.0.34:8000/api/candidates/', {
           headers: {
             Authorization: `Token ${token}`,
           },
@@ -68,7 +68,11 @@ const VoteScreen = ({ navigation }) => {
 
     const checkVoteStatus = async () => {
       try {
+<<<<<<< HEAD
         const response = await fetch('http://192.168.1.7:8000/api/users/vote_status/', {
+=======
+        const response = await fetch('http://10.0.0.34:8000/api/votes/status/', {
+>>>>>>> 951b2f98fd13a03695997d9197b6d5690bfa8b67
           headers: {
             Authorization: `Token ${token}`,
           },
@@ -203,7 +207,7 @@ const VoteScreen = ({ navigation }) => {
 
   const submitVoteForPosition = async (candidateId, positionId) => {
     try {
-      const response = await fetch('http://192.168.1.7:8000/api/votes/', {
+      const response = await fetch('http://10.0.0.34:8000/api/votes/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

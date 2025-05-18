@@ -5,10 +5,12 @@ import {
   TouchableOpacity,
   ScrollView,
   Image,
+  Modal,
+  Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import styles from './styles/HomeScreenStyles';
-import Header1 from '../assets/Header1.png'; 
+import Header1 from '../assets/Header1.png';
 
 const HomeScreen = ({ navigation }) => {
   const [timeLeft, setTimeLeft] = useState({
@@ -19,9 +21,11 @@ const HomeScreen = ({ navigation }) => {
   });
 
   const [expandedSections, setExpandedSections] = useState({
-    candidates: false,
     accessibility: false,
   });
+
+  const [candidates, setCandidates] = useState([]);
+  const [candidatesOverlayVisible, setCandidatesOverlayVisible] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -47,11 +51,36 @@ const HomeScreen = ({ navigation }) => {
     return () => clearInterval(timer);
   }, []);
 
+  const fetchCandidates = async () => {
+    try {
+      const response = await fetch('http://10.0.0.34:8000/api/candidates/');
+      if (!response.ok) {
+        throw new Error('Network response was not ok: ' + response.status);
+      }
+      const data = await response.json();
+      setCandidates(data);
+    } catch (error) {
+      console.error('Failed to fetch candidates:', error);
+      setCandidates([{ name: 'Failed to load candidates: ' + error.message }]);
+    }
+  };
+
+  const openCandidatesOverlay = () => {
+    if (candidates.length === 0) {
+      fetchCandidates();
+    }
+    setCandidatesOverlayVisible(true);
+  };
+
+  const closeCandidatesOverlay = () => {
+    setCandidatesOverlayVisible(false);
+  };
+
   const toggleSection = (section) => {
-    setExpandedSections((prev) => ({
-      ...prev,
-      [section]: !prev[section],
-    }));
+    setExpandedSections((prev) => {
+      const newState = { ...prev, [section]: !prev[section] };
+      return newState;
+    });
   };
 
   return (
@@ -87,24 +116,131 @@ const HomeScreen = ({ navigation }) => {
         {/* LIST OF CANDIDATES */}
         <TouchableOpacity
           style={styles.section}
-          onPress={() => toggleSection('candidates')}
+          onPress={openCandidatesOverlay}
         >
           <Icon name="users" size={20} color="black" />
           <Text style={styles.sectionText}>LIST OF CANDIDATES</Text>
           <Icon
-            name={expandedSections.candidates ? 'chevron-up' : 'chevron-down'}
+            name={candidatesOverlayVisible ? 'chevron-up' : 'chevron-down'}
             size={15}
             color="black"
           />
         </TouchableOpacity>
 
-        {expandedSections.candidates && (
-          <View style={styles.expandedContent}>
-            <Text>- President: Jane Doe</Text>
-            <Text>- Vice President: John Smith</Text>
-            <Text>- Secretary: Maria Clara</Text>
+        {/* Candidates Overlay Modal */}
+        <Modal
+          visible={candidatesOverlayVisible}
+          animationType="slide"
+          transparent={true}
+          onRequestClose={closeCandidatesOverlay}
+        >
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: 'rgba(0,0,0,0.5)',
+              justifyContent: 'center',
+              padding: 20,
+            }}
+          >
+            <View
+              style={{
+                backgroundColor: 'white',
+                borderRadius: 10,
+                maxHeight: '80%',
+                padding: 15,
+              }}
+            >
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  marginBottom: 10,
+                }}
+              >
+                <Text style={{ fontWeight: 'bold', fontSize: 18 }}>
+                  List of Candidates
+                </Text>
+                <Pressable onPress={closeCandidatesOverlay} style={{ padding: 5 }}>
+                  <Icon name="close" size={20} color="black" />
+                </Pressable>
+              </View>
+              <ScrollView>
+                {candidates.length > 0 ? (
+                  Object.entries(
+                    candidates.reduce((acc, candidate) => {
+                      if (candidate.last_name === 'Abstain') return acc;
+                      const posName = candidate.position?.name || 'No Position';
+                      if (!acc[posName]) acc[posName] = [];
+                      acc[posName].push(candidate);
+                      return acc;
+                    }, {})
+                  ).map(([position, candidatesList]) => (
+                    <View key={position} style={{ marginBottom: 10 }}>
+                      <Text style={{ fontWeight: 'bold', fontSize: 16 }}>
+                        {position}
+                      </Text>
+                      {candidatesList.map((candidate, idx) => (
+                        <View
+                          key={idx}
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            marginVertical: 2,
+                            justifyContent: 'space-between',
+                          }}
+                        >
+                          <View
+                            style={{ flexDirection: 'row', alignItems: 'center' }}
+                          >
+                            {candidate.photo ? (
+                              <Image
+                                source={{ uri: candidate.photo }}
+                                style={{
+                                  width: 40,
+                                  height: 40,
+                                  borderRadius: 20,
+                                  marginRight: 10,
+                                }}
+                              />
+                            ) : (
+                              <View
+                                style={{
+                                  width: 40,
+                                  height: 40,
+                                  borderRadius: 20,
+                                  marginRight: 10,
+                                  backgroundColor: '#ccc',
+                                }}
+                              />
+                            )}
+                            <Text>
+                              - {candidate.first_name} {candidate.last_name}
+                            </Text>
+                          </View>
+                          <TouchableOpacity
+                            style={{
+                              backgroundColor: '#007bff',
+                              paddingVertical: 5,
+                              paddingHorizontal: 10,
+                              borderRadius: 5,
+                            }}
+                            onPress={() => {
+                              navigation.navigate('CandidatesInfo', { candidate });
+                            }}
+                          >
+                            <Text style={{ color: 'white' }}>View</Text>
+                          </TouchableOpacity>
+                        </View>
+                      ))}
+                    </View>
+                  ))
+                ) : (
+                  <Text>Loading candidates...</Text>
+                )}
+              </ScrollView>
+            </View>
           </View>
-        )}
+        </Modal>
 
         {/* ACCESSIBILITY */}
         <TouchableOpacity
