@@ -68,7 +68,7 @@ const VoteScreen = ({ navigation }) => {
 
     const checkVoteStatus = async () => {
       try {
-        const response = await fetch('http://192.168.1.7:8000/api/votes/status/', {
+        const response = await fetch('http://192.168.1.7:8000/api/users/vote_status/', {
           headers: {
             Authorization: `Token ${token}`,
           },
@@ -78,8 +78,10 @@ const VoteScreen = ({ navigation }) => {
           return;
         }
         const data = await response.json();
-        if (data.has_voted) {
+        if (data.status && data.status.toLowerCase() === 'voted') {
           setHasVoted(true);
+        } else {
+          setHasVoted(false);
         }
       } catch (error) {
         console.error('Failed to check vote status', error);
@@ -193,7 +195,6 @@ const VoteScreen = ({ navigation }) => {
         await submitVoteForPosition(candidateId, positionId);
       }
       setHasVoted(true);
-      Alert.alert('Success', 'Your votes have been submitted.');
       navigation.navigate('Success');
     } catch (error) {
       Alert.alert('Error', error.message);
@@ -237,6 +238,12 @@ const VoteScreen = ({ navigation }) => {
         <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#002D62', textAlign: 'center', marginHorizontal: 20 }}>
           Vote Already Cast{'\n'}You already voted; you can only vote once.
         </Text>
+        <TouchableOpacity
+          style={[styles.castVoteButton, { marginTop: 20, paddingHorizontal: 30 }]}
+          onPress={() => navigation.navigate('Home')}
+        >
+          <Text style={styles.castVoteButtonText}>Home</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -316,9 +323,16 @@ const VoteScreen = ({ navigation }) => {
       </TouchableOpacity>
 
       <View style={styles.bottomNav}>
-        {[
+          {[
           { name: 'home', label: 'Home', action: () => navigation.navigate('Home') },
-          { name: 'hand-pointer-o', label: 'Vote', action: () => { } },
+          { name: 'hand-pointer-o', label: 'Vote', action: () => {
+              if (hasVoted) {
+                Alert.alert('Vote Already Cast', 'You can only vote once and have already voted.');
+              } else {
+                navigation.navigate('Vote');
+              }
+            } 
+          },
           { name: 'bell', label: 'Notification', action: () => navigation.navigate('Notification') },
           { name: 'user', label: 'Profile', action: () => navigation.navigate('Profile') },
         ].map((item) => (
@@ -326,7 +340,7 @@ const VoteScreen = ({ navigation }) => {
             <Icon name={item.name} size={24} color="black" />
             <Text style={styles.navText}>{item.label}</Text>
           </TouchableOpacity>
-        ))}
+          ))}
       </View>
     </View>
   );
