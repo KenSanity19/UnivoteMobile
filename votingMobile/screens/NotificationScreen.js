@@ -98,7 +98,7 @@ const NotificationScreen = ({ navigation }) => {
                     <Icon name="bell" size={30} color="black" style={{ marginRight: 10 }} />
                   )}
                   <View style={styles.notificationTextContainer}>
-                    <Text style={styles.notificationTitle}>{item.name || 'Notification'}</Text>
+                    <Text style={styles.notificationTitle}>{item.title || 'Notification'}</Text>
                     <Text style={styles.notificationText}>{item.message}</Text>
                     <Text style={styles.timestamp}>{formatTimestamp(item.timestamp)}</Text>
                   </View>

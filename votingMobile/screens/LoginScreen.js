@@ -13,7 +13,7 @@ const LoginScreen = ({ navigation }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const { setToken } = useContext(AuthContext);
-  const { addNotification } = useContext(NotificationContext);
+  const { addNotification, removeWelcomeNotificationsForUser } = useContext(NotificationContext);
 
   const handleLogin = async () => {
     try {
@@ -25,29 +25,36 @@ const LoginScreen = ({ navigation }) => {
         body: JSON.stringify({ username: email, password }),
       });
       const text = await response.text();
+      let data;
       try {
-        const data = JSON.parse(text);
-        if (response.ok) {
-          setToken(data.token);
-          // Check if first login
-          const hasLoggedInBefore = await AsyncStorage.getItem('hasLoggedInBefore');
-          if (!hasLoggedInBefore) {
-            addNotification({
-              id: Date.now().toString(),
-              title: 'Welcome',
-              message: 'Welcome to the UniVote mobile app!',
-              date: new Date(),
-            });
-            await AsyncStorage.setItem('hasLoggedInBefore', 'true');
-          }
-          Alert.alert('Login Successful');
-          navigation.navigate('Home');
-        } else {
-          Alert.alert('Login Failed', data.non_field_errors ? data.non_field_errors.join(', ') : 'Invalid credentials');
-        }
+        data = JSON.parse(text);
       } catch (jsonError) {
         Alert.alert('Error', 'Invalid response from server');
         console.error('Response text:', text);
+        return;
+      }
+      if (response.ok) {
+        setToken(data.token);
+        // Check if first login for this email to show welcome message only once
+        console.log('Checking login for user:', email);
+        const hasWelcomeMessageBeenSent = await AsyncStorage.getItem(`welcomeMessageSent_${email}`);
+        console.log('Welcome message sent before:', hasWelcomeMessageBeenSent);
+        if (!hasWelcomeMessageBeenSent) {
+          // Remove existing welcome notifications for this user before adding new one
+          removeWelcomeNotificationsForUser(email);
+          addNotification({
+            id: Date.now().toString(),
+            title: 'Welcome',
+            message: 'Welcome to the UniVote mobile app!',
+            date: new Date(),
+            userEmail: email,
+          });
+          await AsyncStorage.setItem(`welcomeMessageSent_${email}`, 'true');
+        }
+        Alert.alert('Login Successful');
+        navigation.navigate('Home');
+      } else {
+        Alert.alert('Login Failed', data.non_field_errors ? data.non_field_errors.join(', ') : 'Invalid credentials');
       }
     } catch (error) {
       Alert.alert('Error', 'An error occurred during login');

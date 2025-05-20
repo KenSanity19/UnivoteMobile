@@ -5,7 +5,7 @@ import { AuthContext } from '../contexts/AuthContext';
 import styles from './styles/ProfileScreenStyles';
 
 const ProfileScreen = ({ navigation }) => {
-  const { token } = useContext(AuthContext);
+  const { token, setToken } = useContext(AuthContext);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -97,7 +97,7 @@ const ProfileScreen = ({ navigation }) => {
       <TouchableOpacity
         style={styles.logoutButton}
         onPress={() => {
-          // Clear token or any auth state here if needed
+          setToken(null); // Clear the authentication token on logout
           navigation.reset({
             index: 0,
             routes: [{ name: 'Login' }],
