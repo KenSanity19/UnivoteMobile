@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   },
   emailPosition: {
     marginTop: 100,
-    left: -40,
+    left: -41,
     right: 1,
   },
   studentEmailAlign: {

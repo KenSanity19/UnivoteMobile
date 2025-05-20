@@ -19,7 +19,7 @@ const ProfileScreen = ({ navigation }) => {
     }
     const fetchProfile = async () => {
       try {
-        const response = await fetch('http://192.168.230.173:8000/api/users/me/', {
+        const response = await fetch('http://10.0.0.34:8000/api/users/me/', {
           headers: {
             Authorization: `Token ${token}`,
           },
@@ -99,7 +99,7 @@ const ProfileScreen = ({ navigation }) => {
 
       <View style={styles.infoContainerColumn}>
         <Text style={[styles.nameStudentEmailText, styles.namePosition]}><Text style={styles.label}>Name: </Text><Text style={styles.nameValue}>{profile.first_name} {profile.last_name}</Text></Text>
-        <Text style={[styles.nameStudentEmailText, styles.studentEmailAlign]}><Text style={styles.label}>Student ID: </Text><Text style={styles.nameValue}>{profile.student_id || 'N/A'}</Text></Text>
+        <Text style={[styles.nameStudentEmailText, styles.studentEmailAlign]}><Text style={styles.label}>Student I: </Text><Text style={styles.nameValue}>{profile.student_id || 'N/A'}</Text></Text>
         <Text style={[styles.nameStudentEmailText, styles.emailPosition]}><Text style={styles.label}>Email: </Text><Text style={styles.nameValue}>{profile.email}</Text></Text>
         <Text style={styles.verifiedText}>Verified <Icon name="check" size={16} color="green" /></Text>
       </View>
