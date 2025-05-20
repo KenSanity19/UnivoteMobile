@@ -81,6 +81,40 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 20,
   },
+  nameStudentEmailText: {
+    fontSize: 18,
+    color: '#DAA520', // goldenrod color similar to the photo
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  nameValue: {
+    color: 'white',
+    fontWeight: 'normal',
+  },
+  infoContainerColumn: {
+    backgroundColor: '#001F3F',
+    padding: 15,
+    borderRadius: 10,
+    marginTop: 15,
+    flex: 0.6,
+    position: 'relative',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  namePosition: {
+    marginBottom: 100,
+  },
+  emailPosition: {
+    marginTop: 100,
+    left: -41,
+    right: 1,
+  },
+  studentEmailAlign: {
+    alignSelf: 'flex-start',
+    left: 45,
+    right: 1,
+  },
 });
 
 export default styles;

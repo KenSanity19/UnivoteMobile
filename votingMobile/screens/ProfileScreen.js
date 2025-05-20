@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { View, Text, ActivityIndicator, Alert, TouchableOpacity } from 'react-native';
+import { View, Text, ActivityIndicator, Alert, TouchableOpacity, Image } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
+import * as ImagePicker from 'expo-image-picker';
 import { AuthContext } from '../contexts/AuthContext';
 import styles from './styles/ProfileScreenStyles';
 
@@ -8,6 +9,7 @@ const ProfileScreen = ({ navigation }) => {
   const { token, setToken } = useContext(AuthContext);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [imageUri, setImageUri] = useState(null);
 
   useEffect(() => {
     if (!token) {
@@ -40,6 +42,26 @@ const ProfileScreen = ({ navigation }) => {
     fetchProfile();
   }, [token, navigation]);
 
+  const handleChangePicture = async () => {
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (permissionResult.granted === false) {
+      Alert.alert('Permission required', 'Permission to access photo library is required!');
+      return;
+    }
+    const pickerResult = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 1,
+    });
+    console.log('Picker result:', pickerResult);
+    if (!pickerResult.canceled) {
+      const uri = pickerResult.assets && pickerResult.assets.length > 0 ? pickerResult.assets[0].uri : null;
+      setImageUri(uri);
+      console.log('Image URI set:', uri);
+    }
+  };
+
   if (loading) {
     return (
       <View style={styles.container}>
@@ -60,9 +82,13 @@ const ProfileScreen = ({ navigation }) => {
     <View style={styles.container}>
       <View style={styles.profileHeader}>
         <View style={styles.profilePictureContainer}>
-          <Icon name="user-circle" size={240} color="black" />
+          {imageUri ? (
+            <Image source={{ uri: imageUri }} style={{ width: 240, height: 240, borderRadius: 120, marginBottom: 10 }} />
+          ) : (
+            <Icon name="user-circle" size={240} color="black" />
+          )}
         </View>
-        <TouchableOpacity style={styles.changePictureButton}>
+        <TouchableOpacity style={styles.changePictureButton} onPress={handleChangePicture}>
           <Text style={styles.buttonText}>Change profile picture</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.editProfileButton}>
@@ -71,12 +97,10 @@ const ProfileScreen = ({ navigation }) => {
         </TouchableOpacity>
       </View>
 
-      <View style={styles.infoContainer}>
-        <Text style={styles.infoText}><Text style={styles.label}>Name: </Text>{profile.first_name} {profile.last_name}</Text>
-        <Text style={styles.infoText}><Text style={styles.label}>Mobile Number: </Text>{profile.mobile_number || 'N/A'}</Text>
-        <Text style={styles.infoText}><Text style={styles.label}>Student ID: </Text>{profile.student_id || 'N/A'}</Text>
-        <Text style={styles.infoText}><Text style={styles.label}>Age: </Text>{profile.age || 'N/A'}</Text>
-        <Text style={styles.infoText}><Text style={styles.label}>Email: </Text>{profile.email}</Text>
+      <View style={styles.infoContainerColumn}>
+        <Text style={[styles.nameStudentEmailText, styles.namePosition]}><Text style={styles.label}>Name: </Text><Text style={styles.nameValue}>{profile.first_name} {profile.last_name}</Text></Text>
+        <Text style={[styles.nameStudentEmailText, styles.studentEmailAlign]}><Text style={styles.label}>Student I: </Text><Text style={styles.nameValue}>{profile.student_id || 'N/A'}</Text></Text>
+        <Text style={[styles.nameStudentEmailText, styles.emailPosition]}><Text style={styles.label}>Email: </Text><Text style={styles.nameValue}>{profile.email}</Text></Text>
         <Text style={styles.verifiedText}>Verified <Icon name="check" size={16} color="green" /></Text>
       </View>
 
