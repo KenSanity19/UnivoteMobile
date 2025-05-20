@@ -2,7 +2,9 @@ import React, { useState, useContext } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Alert } from 'react-native';
 import { Checkbox } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/FontAwesome';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthContext } from '../contexts/AuthContext';
+import { NotificationContext } from '../contexts/NotificationContext';
 import styles from './styles/LoginScreenStyles';
 
 const LoginScreen = ({ navigation }) => {
@@ -11,10 +13,11 @@ const LoginScreen = ({ navigation }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const { setToken } = useContext(AuthContext);
+  const { addNotification, removeWelcomeNotificationsForUser } = useContext(NotificationContext);
 
-const handleLogin = async () => {
+  const handleLogin = async () => {
     try {
-      const response = await fetch('http://10.0.0.34:8000/api/api-token-auth/', {
+      const response = await fetch('http://192.168.1.6:8000/api/api-token-auth/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -22,18 +25,36 @@ const handleLogin = async () => {
         body: JSON.stringify({ username: email, password }),
       });
       const text = await response.text();
+      let data;
       try {
-        const data = JSON.parse(text);
-        if (response.ok) {
-          setToken(data.token);
-          Alert.alert('Login Successful');
-          navigation.navigate('Home');
-        } else {
-          Alert.alert('Login Failed', data.non_field_errors ? data.non_field_errors.join(', ') : 'Invalid credentials');
-        }
+        data = JSON.parse(text);
       } catch (jsonError) {
         Alert.alert('Error', 'Invalid response from server');
         console.error('Response text:', text);
+        return;
+      }
+      if (response.ok) {
+        setToken(data.token);
+        // Check if first login for this email to show welcome message only once
+        console.log('Checking login for user:', email);
+        const hasWelcomeMessageBeenSent = await AsyncStorage.getItem(`welcomeMessageSent_${email}`);
+        console.log('Welcome message sent before:', hasWelcomeMessageBeenSent);
+        if (!hasWelcomeMessageBeenSent) {
+          // Remove existing welcome notifications for this user before adding new one
+          removeWelcomeNotificationsForUser(email);
+          addNotification({
+            id: Date.now().toString(),
+            title: 'Welcome',
+            message: 'Welcome to the UniVote mobile app!',
+            date: new Date(),
+            userEmail: email,
+          });
+          await AsyncStorage.setItem(`welcomeMessageSent_${email}`, 'true');
+        }
+        Alert.alert('Login Successful');
+        navigation.navigate('Home');
+      } else {
+        Alert.alert('Login Failed', data.non_field_errors ? data.non_field_errors.join(', ') : 'Invalid credentials');
       }
     } catch (error) {
       Alert.alert('Error', 'An error occurred during login');

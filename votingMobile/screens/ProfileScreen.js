@@ -6,7 +6,7 @@ import { AuthContext } from '../contexts/AuthContext';
 import styles from './styles/ProfileScreenStyles';
 
 const ProfileScreen = ({ navigation }) => {
-  const { token } = useContext(AuthContext);
+  const { token, setToken } = useContext(AuthContext);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [imageUri, setImageUri] = useState(null);
@@ -19,7 +19,7 @@ const ProfileScreen = ({ navigation }) => {
     }
     const fetchProfile = async () => {
       try {
-        const response = await fetch('http://10.0.0.34:8000/api/users/me/', {
+        const response = await fetch('http://192.168.1.6:8000/api/users/me/', {
           headers: {
             Authorization: `Token ${token}`,
           },
@@ -121,7 +121,7 @@ const ProfileScreen = ({ navigation }) => {
       <TouchableOpacity
         style={styles.logoutButton}
         onPress={() => {
-          // Clear token or any auth state here if needed
+          setToken(null); // Clear the authentication token on logout
           navigation.reset({
             index: 0,
             routes: [{ name: 'Login' }],

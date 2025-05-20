@@ -87,12 +87,53 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     borderRadius: 10,
     alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 3,
+    elevation: 5,
   },
   castVoteButtonText: {
     fontWeight: 'bold',
     fontSize: 18,
     fontFamily: 'monospace',
     color: '#002D62',
+  },
+  homeButtonText: {
+    color: 'white',
+  },
+  centeredContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#f0f0f0',
+    padding: 20,
+  },
+  messageCard: {
+    backgroundColor: 'white',
+    borderRadius: 15,
+    padding: 30,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 5,
+    elevation: 10,
+  },
+  icon: {
+    marginBottom: 20,
+  },
+  messageText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#002D62',
+    textAlign: 'center',
+    marginBottom: 30,
+    lineHeight: 28,
+  },
+  homeButton: {
+    paddingHorizontal: 40,
+    backgroundColor: '#052b61',
   },
   bottomNav: {
     flexDirection: 'row',
@@ -135,6 +176,13 @@ const styles = StyleSheet.create({
     color: '#002D62',
     fontWeight: 'bold',
     fontSize: 16,
+  },
+  boldText: {
+    fontWeight: 'bold',
+  },
+  lighterText: {
+    fontWeight: '300',
+    color: '#555',
   },
 });
 

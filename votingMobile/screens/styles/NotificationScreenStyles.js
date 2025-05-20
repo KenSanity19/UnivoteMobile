@@ -71,6 +71,15 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
     elevation: 10,
   },
+  dayGroup: {
+    marginBottom: 20,
+  },
+  dayGroupTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#444',
+    marginBottom: 10,
+  },
   notificationTitle: {
     fontSize: 16,
     fontWeight: 'bold',
@@ -83,12 +92,13 @@ const styles = StyleSheet.create({
   },
   redDot: {
     position: 'absolute',
-    top: 5,
-    left: 5,
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: 'red',
+    top: 10,
+    left: 10,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: '#FF3B30', // brighter red
+    zIndex: 10,
   },
   photo: {
     width: 40,
@@ -98,32 +108,32 @@ const styles = StyleSheet.create({
   },
   notificationBox: {
     backgroundColor: '#fff',
-    borderRadius: 10,
+    borderRadius: 15,
     padding: 15,
-    marginTop: 36,
-    width: '80%',
-    marginHorizontal: 42,
+    marginTop: 10,
+    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 0.5,
     borderColor: 'rgba(0,0,0,0.1)',
-    shadowColor: 'transparent',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0,
-    shadowRadius: 0,
-    elevation: 0,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
-  notificationDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#007AFF',
-    marginRight: 10,
+  notificationTextContainer: {
+    flex: 1,
   },
   notificationText: {
     color: '#000',
     fontSize: 14,
     marginLeft: 0,
+  },
+  timestamp: {
+    fontSize: 12,
+    color: '#888',
+    marginTop: 4,
   },
   bottomNav: {
     flexDirection: 'row',
@@ -135,6 +145,58 @@ const styles = StyleSheet.create({
   },
   navButton: { alignItems: 'center' },
   navText: { fontSize: 12 },
+
+  // New styles for voting receipt modal
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContainer: {
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    padding: 20,
+    marginHorizontal: 20,
+    maxHeight: '80%',
+    width: '90%',
+  },
+  positionTitle: {
+    fontWeight: 'bold',
+    fontSize: 18,
+    marginBottom: 10,
+    color: '#000',
+  },
+  candidatesList: {
+    marginBottom: 20,
+  },
+  positionSection: {
+    marginBottom: 15,
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+  },
+  selectedCandidateImage: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    marginTop: 5,
+  },
+  selectedCandidateName: {
+    fontSize: 16,
+    marginTop: 5,
+    color: '#000',
+  },
+  modalButton: {
+    backgroundColor: '#002D62',
+    paddingVertical: 12,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  modalButtonText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
 });
 
 export default styles;
