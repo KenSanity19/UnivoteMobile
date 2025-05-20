@@ -217,6 +217,7 @@ const VoteScreen = ({ navigation }) => {
         name: 'Voting Complete',
         message: 'Vote successful! Tap to view your voted candidates.',
         photo: null,
+        votedCandidates: votedCandidatesArray,
       });
 
       navigation.navigate('Notification');
