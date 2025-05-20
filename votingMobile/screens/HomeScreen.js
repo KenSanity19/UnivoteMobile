@@ -14,10 +14,10 @@ import Header1 from '../assets/Header1.png';
 
 const HomeScreen = ({ navigation }) => {
   const [timeLeft, setTimeLeft] = useState({
-    days: 25,
-    hours: 24,
-    minutes: 25,
-    seconds: 35,
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
   });
 
   const [expandedSections, setExpandedSections] = useState({
@@ -27,33 +27,61 @@ const HomeScreen = ({ navigation }) => {
   const [candidates, setCandidates] = useState([]);
   const [candidatesOverlayVisible, setCandidatesOverlayVisible] = useState(false);
 
+  const [poll, setPoll] = useState(null);
+
   useEffect(() => {
+    if (!poll || !poll.date_ended) return;
+
+    // Set endDate to poll.date_ended at 23:59:59 local time
+    const endDateStr = poll.date_ended + 'T23:59:59';
+    const endDate = new Date(endDateStr).getTime();
+
     const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        let { days, hours, minutes, seconds } = prev;
-        if (seconds > 0) seconds--;
-        else {
-          seconds = 59;
-          if (minutes > 0) minutes--;
-          else {
-            minutes = 59;
-            if (hours > 0) hours--;
-            else {
-              hours = 23;
-              if (days > 0) days--;
-            }
-          }
-        }
-        return { days, hours, minutes, seconds };
-      });
+      const now = new Date().getTime();
+      const distance = endDate - now;
+
+      if (distance < 0) {
+        clearInterval(timer);
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+        return;
+      }
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor(
+        (distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
+      );
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      setTimeLeft({ days, hours, minutes, seconds });
     }, 1000);
 
     return () => clearInterval(timer);
+  }, [poll]);
+
+  useEffect(() => {
+    fetchPoll();
   }, []);
+
+  const fetchPoll = async () => {
+    try {
+      const response = await fetch('http://192.168.1.6:8000/api/results/');
+      if (!response.ok) {
+        throw new Error('Network response was not ok: ' + response.status);
+      }
+      const data = await response.json();
+      if (data.length > 0) {
+        setPoll(data[0]); // Assuming the first poll is the latest
+      }
+    } catch (error) {
+      console.error('Failed to fetch poll:', error);
+      setPoll({ title: 'Failed to load poll: ' + error.message });
+    }
+  };
 
   const fetchCandidates = async () => {
     try {
-      const response = await fetch('http://10.0.0.34:8000/api/candidates/');
+      const response = await fetch('http://192.168.1.6:8000/api/candidates/');
       if (!response.ok) {
         throw new Error('Network response was not ok: ' + response.status);
       }
@@ -90,15 +118,21 @@ const HomeScreen = ({ navigation }) => {
 
       {/* Countdown Timer */}
       <View style={styles.countdownContainer}>
-        <Text style={styles.countdownTitle}>2025 GENERAL ELECTION</Text>
-        <View style={styles.timerRow}>
-          {Object.keys(timeLeft).map((key) => (
-            <View key={key} style={styles.timerBox}>
-              <Text style={styles.timerText}>{timeLeft[key]}</Text>
-              <Text style={styles.timerLabel}>{key.toUpperCase()}</Text>
+        {poll && poll.title ? (
+          <>
+            <Text style={styles.countdownTitle}>{poll.title}</Text>
+            <View style={styles.timerRow}>
+              {Object.keys(timeLeft).map((key) => (
+                <View key={key} style={styles.timerBox}>
+                  <Text style={styles.timerText}>{timeLeft[key]}</Text>
+                  <Text style={styles.timerLabel}>{key.toUpperCase()}</Text>
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
+          </>
+        ) : (
+          <Text style={styles.countdownTitle}>No active election</Text>
+        )}
       </View>
 
       {/* Scrollable Sections */}

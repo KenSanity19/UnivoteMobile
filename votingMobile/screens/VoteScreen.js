@@ -11,10 +11,12 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { AuthContext } from '../contexts/AuthContext';
+import { NotificationContext } from '../contexts/NotificationContext';
 import styles from './styles/VoteScreenStyles';
 
 const VoteScreen = ({ navigation }) => {
   const { token } = useContext(AuthContext);
+  const { setVotedCandidatesList, addNotification } = useContext(NotificationContext);
   const [positions, setPositions] = useState([]);
   const [candidatesByPosition, setCandidatesByPosition] = useState({});
   const [selectedCandidates, setSelectedCandidates] = useState({});
@@ -27,7 +29,7 @@ const VoteScreen = ({ navigation }) => {
   useEffect(() => {
     const fetchCandidates = async () => {
       try {
-        const response = await fetch('http://10.0.0.34:8000/api/candidates/', {
+        const response = await fetch('http://192.168.1.6:8000/api/candidates/', {
           headers: {
             Authorization: `Token ${token}`,
           },
@@ -68,11 +70,7 @@ const VoteScreen = ({ navigation }) => {
 
     const checkVoteStatus = async () => {
       try {
-<<<<<<< HEAD
-        const response = await fetch('http://192.168.1.7:8000/api/users/vote_status/', {
-=======
-        const response = await fetch('http://10.0.0.34:8000/api/votes/status/', {
->>>>>>> 951b2f98fd13a03695997d9197b6d5690bfa8b67
+        const response = await fetch('http://192.168.1.6:8000/api/users/vote_status/', {
           headers: {
             Authorization: `Token ${token}`,
           },
@@ -199,7 +197,29 @@ const VoteScreen = ({ navigation }) => {
         await submitVoteForPosition(candidateId, positionId);
       }
       setHasVoted(true);
-      navigation.navigate('Success');
+
+      // Prepare voted candidates array to set in context
+      const votedCandidatesArray = positions.map(position => {
+        const candidateId = selectedCandidates[position];
+        const candidateList = candidatesByPosition[position] || [];
+        const candidate = candidateList.find(c => c.id === candidateId);
+        return {
+          position,
+          candidate: candidate || null,
+        };
+      });
+
+      setVotedCandidatesList(votedCandidatesArray);
+
+      addNotification({
+        id: Date.now(),
+        type: 'vote_success',
+        name: 'Voting Complete',
+        message: 'Vote successful! Tap to view your voted candidates.',
+        photo: null,
+      });
+
+      navigation.navigate('Notification');
     } catch (error) {
       Alert.alert('Error', error.message);
     }
@@ -207,7 +227,7 @@ const VoteScreen = ({ navigation }) => {
 
   const submitVoteForPosition = async (candidateId, positionId) => {
     try {
-      const response = await fetch('http://10.0.0.34:8000/api/votes/', {
+      const response = await fetch('http://192.168.1.6:8000/api/votes/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -238,16 +258,20 @@ const VoteScreen = ({ navigation }) => {
 
   if (hasVoted) {
     return (
-      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-        <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#002D62', textAlign: 'center', marginHorizontal: 20 }}>
-          Vote Already Cast{'\n'}You already voted; you can only vote once.
-        </Text>
-        <TouchableOpacity
-          style={[styles.castVoteButton, { marginTop: 20, paddingHorizontal: 30 }]}
-          onPress={() => navigation.navigate('Home')}
-        >
-          <Text style={styles.castVoteButtonText}>Home</Text>
-        </TouchableOpacity>
+      <View style={[styles.container, styles.centeredContainer]}>
+        <View style={styles.messageCard}>
+          <Icon name="check-circle" size={80} color="#FFC72C" style={styles.icon} />
+          <Text style={styles.messageText}>
+            <Text style={styles.boldText}>Your vote has been successfully submitted.{'\n'}</Text>
+            <Text style={styles.lighterText}>Thank you for participating! You may only vote once.</Text>
+          </Text>
+          <TouchableOpacity
+            style={[styles.castVoteButton, styles.homeButton]}
+            onPress={() => navigation.navigate('Home')}
+          >
+            <Text style={[styles.castVoteButtonText, styles.homeButtonText]}>Home</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     );
   }
@@ -335,7 +359,7 @@ const VoteScreen = ({ navigation }) => {
               } else {
                 navigation.navigate('Vote');
               }
-            } 
+            }
           },
           { name: 'bell', label: 'Notification', action: () => navigation.navigate('Notification') },
           { name: 'user', label: 'Profile', action: () => navigation.navigate('Profile') },

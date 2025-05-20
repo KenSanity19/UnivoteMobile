@@ -1,36 +1,67 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
+import React, { useContext, useState } from 'react';
+import { View, Text, TouchableOpacity, Image, Modal, ScrollView } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import styles from './styles/NotificationScreenStyles';
-
-const notifications = [
-  {
-    id: 1,
-    name: 'Jane Cooper',
-    message: 'Replied your message.',
-    photo: 'https://randomuser.me/api/portraits/women/44.jpg',
-  },
-  {
-    id: 2,
-    name: 'David',
-    message: 'Commented on your post.',
-    photo: 'https://randomuser.me/api/portraits/men/34.jpg',
-  },
-  {
-    id: 3,
-    name: 'Theresa',
-    message: 'Followed your work.',
-    photo: 'https://randomuser.me/api/portraits/women/65.jpg',
-  },
-  {
-    id: 4,
-    name: 'Marvin',
-    message: 'Followed your work.',
-    photo: 'https://randomuser.me/api/portraits/men/22.jpg',
-  },
-];
+import { NotificationContext } from '../contexts/NotificationContext';
 
 const NotificationScreen = ({ navigation }) => {
+  const { notifications, votedCandidates } = useContext(NotificationContext);
+  const [modalVisible, setModalVisible] = useState(false);
+
+  const handleNotificationPress = (notification) => {
+    if (notification.type === 'vote_success') {
+      setModalVisible(true);
+    }
+  };
+
+  const closeModal = () => {
+    setModalVisible(false);
+  };
+
+  // Helper function to format timestamps
+  const formatTimestamp = (timestamp) => {
+    const now = new Date();
+    const date = new Date(timestamp);
+    if (isNaN(date.getTime())) {
+      // Invalid date, fallback to current date
+      return now.toLocaleDateString();
+    }
+    const diffMs = now - date;
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return 'Just now';
+    if (diffMins < 60) return `${diffMins} min${diffMins > 1 ? 's' : ''} ago`;
+    if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+    if (diffDays === 1) return 'Yesterday';
+    return date.toLocaleDateString();
+  };
+
+  // Group notifications by day label
+  const groupNotificationsByDay = () => {
+    const groups = {};
+    notifications.forEach((notif) => {
+      const date = new Date(notif.timestamp);
+      const now = new Date();
+      let label = '';
+      if (isNaN(date.getTime())) {
+        // If date is invalid, assign empty string label to avoid "Invalid Date" text
+        label = '';
+      } else {
+        const diffDays = Math.floor((now - date) / 86400000);
+        if (diffDays === 0) label = 'Today';
+        else if (diffDays === 1) label = 'Yesterday';
+        else label = date.toLocaleDateString();
+      }
+      if (!groups[label]) groups[label] = [];
+      groups[label].push(notif);
+    });
+    return groups;
+  };
+
+  const groupedNotifications = groupNotificationsByDay();
+
   return (
     <View style={styles.container}>
       {/* Overlay Background */}
@@ -45,18 +76,84 @@ const NotificationScreen = ({ navigation }) => {
       </View>
 
       {/* Notification Section with overlay */}
-      <View style={styles.notificationOverlayContainer}>
-        {notifications.map((item) => (
-          <View key={item.id} style={styles.notificationBox}>
-            <View style={styles.redDot} />
-            <Image source={{ uri: item.photo }} style={styles.photo} />
-            <View>
-              <Text style={styles.notificationTitle}>{item.name}</Text>
-              <Text style={styles.notificationText}>{item.message}</Text>
-            </View>
+      <ScrollView style={styles.notificationOverlayContainer}>
+        {notifications.length === 0 ? (
+          <View style={{ minHeight: 200, justifyContent: 'center' }}>
+            <Text style={{ textAlign: 'center', marginTop: 20 }}>No notifications</Text>
           </View>
-        ))}
-      </View>
+        ) : (
+          Object.keys(groupedNotifications).map((day) => (
+            <View key={day} style={styles.dayGroup}>
+              <Text style={styles.dayGroupTitle}>{day}</Text>
+              {groupedNotifications[day].map((item) => (
+                <TouchableOpacity
+                  key={item.id}
+                  style={styles.notificationBox}
+                  onPress={() => handleNotificationPress(item)}
+                >
+                  {item.unread && <View style={styles.redDot} />}
+                  {item.photo ? (
+                    <Image source={{ uri: item.photo }} style={styles.photo} />
+                  ) : (
+                    <Icon name="bell" size={30} color="black" style={{ marginRight: 10 }} />
+                  )}
+                  <View style={styles.notificationTextContainer}>
+                    <Text style={styles.notificationTitle}>{item.name || 'Notification'}</Text>
+                    <Text style={styles.notificationText}>{item.message}</Text>
+                    <Text style={styles.timestamp}>{formatTimestamp(item.timestamp)}</Text>
+                  </View>
+                </TouchableOpacity>
+              ))}
+            </View>
+          ))
+        )}
+      </ScrollView>
+
+      {/* Modal to show voted candidates receipt */}
+      <Modal
+        visible={modalVisible}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={closeModal}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            <Text style={styles.positionTitle}>Your Voted Candidates</Text>
+            <ScrollView style={styles.candidatesList}>
+              {votedCandidates.length === 0 ? (
+                <Text>No voted candidates found.</Text>
+              ) : (
+                votedCandidates.map(({ position, candidate }, index) => {
+                  const isAbstain = candidate && candidate.name && candidate.name.toLowerCase().includes('abstain');
+                  const imageSource = isAbstain
+                    ? require('../assets/abstain.png')
+                    : candidate && candidate.photo
+                      ? { uri: candidate.photo }
+                      : candidate && candidate.image
+                        ? { uri: candidate.image }
+                        : require('../assets/abstain.png');
+
+                  const candidateName = candidate
+                    ? ((candidate.first_name && candidate.first_name.trim() !== '' ? candidate.first_name : '') +
+                      (candidate.last_name && candidate.last_name.trim() !== '' ? ` ${candidate.last_name}` : '')).trim() || candidate.name || 'Unknown Candidate'
+                    : 'No Candidate Selected';
+
+                  return (
+                    <View key={index} style={styles.positionSection}>
+                      <Text style={styles.positionTitle}>{position.toUpperCase()}</Text>
+                      <Image source={imageSource} style={styles.selectedCandidateImage} />
+                      <Text style={styles.selectedCandidateName}>{candidateName}</Text>
+                    </View>
+                  );
+                })
+              )}
+            </ScrollView>
+            <TouchableOpacity style={styles.modalButton} onPress={closeModal}>
+              <Text style={styles.modalButtonText}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
 
       {/* Footer Navigation */}
       <View style={styles.bottomNav}>

@@ -2,7 +2,9 @@ import React, { useState, useContext } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Alert } from 'react-native';
 import { Checkbox } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/FontAwesome';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthContext } from '../contexts/AuthContext';
+import { NotificationContext } from '../contexts/NotificationContext';
 import styles from './styles/LoginScreenStyles';
 
 const LoginScreen = ({ navigation }) => {
@@ -11,10 +13,11 @@ const LoginScreen = ({ navigation }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const { setToken } = useContext(AuthContext);
+  const { addNotification } = useContext(NotificationContext);
 
-const handleLogin = async () => {
+  const handleLogin = async () => {
     try {
-      const response = await fetch('http://10.0.0.34:8000/api/api-token-auth/', {
+      const response = await fetch('http://192.168.1.6:8000/api/api-token-auth/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -26,6 +29,17 @@ const handleLogin = async () => {
         const data = JSON.parse(text);
         if (response.ok) {
           setToken(data.token);
+          // Check if first login
+          const hasLoggedInBefore = await AsyncStorage.getItem('hasLoggedInBefore');
+          if (!hasLoggedInBefore) {
+            addNotification({
+              id: Date.now().toString(),
+              title: 'Welcome',
+              message: 'Welcome to the UniVote mobile app!',
+              date: new Date(),
+            });
+            await AsyncStorage.setItem('hasLoggedInBefore', 'true');
+          }
           Alert.alert('Login Successful');
           navigation.navigate('Home');
         } else {
