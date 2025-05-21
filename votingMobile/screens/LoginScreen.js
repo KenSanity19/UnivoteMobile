@@ -35,21 +35,22 @@ const LoginScreen = ({ navigation }) => {
       }
       if (response.ok) {
         setToken(data.token);
-        // Check if first login for this email to show welcome message only once
-        console.log('Checking login for user:', email);
-        const hasWelcomeMessageBeenSent = await AsyncStorage.getItem(`welcomeMessageSent_${email}`);
+        // Normalize email to prevent multiple welcome messages due to case or spaces
+        const normalizedEmail = email.trim().toLowerCase();
+        console.log('Checking login for user:', normalizedEmail);
+        const hasWelcomeMessageBeenSent = await AsyncStorage.getItem(`welcomeMessageSent_${normalizedEmail}`);
         console.log('Welcome message sent before:', hasWelcomeMessageBeenSent);
         if (!hasWelcomeMessageBeenSent) {
           // Remove existing welcome notifications for this user before adding new one
-          removeWelcomeNotificationsForUser(email);
+          removeWelcomeNotificationsForUser(normalizedEmail);
           addNotification({
             id: Date.now().toString(),
             title: 'Welcome',
             message: 'Welcome to the UniVote mobile app!',
             date: new Date(),
-            userEmail: email,
+            userEmail: normalizedEmail,
           });
-          await AsyncStorage.setItem(`welcomeMessageSent_${email}`, 'true');
+          await AsyncStorage.setItem(`welcomeMessageSent_${normalizedEmail}`, 'true');
         }
         Alert.alert('Login Successful');
         navigation.navigate('Home');
