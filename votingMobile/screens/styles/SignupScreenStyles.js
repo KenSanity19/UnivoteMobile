@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#032858',
     paddingHorizontal: 20,
-    justifyContent: 'center',
+    marginTop: 40
   },
   title: {
     fontSize: 28,

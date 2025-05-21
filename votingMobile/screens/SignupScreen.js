@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Alert, Modal, Image } from 'react-native';
+import { ScrollView, View, Text, TextInput, TouchableOpacity, Alert, Modal, Image } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import styles from './styles/SignupScreenStyles';
 
 const SignupScreen = ({ navigation }) => {
@@ -12,28 +13,37 @@ const SignupScreen = ({ navigation }) => {
   const [yearLevel, setYearLevel] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [studentIdPhoto, setStudentIdPhoto] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
 
   const handleSignUp = async () => {
-    if (!lastName || !firstName || !studentId || !email || !password) {
+    // Trim inputs to avoid spaces-only values
+    if (
+      !lastName.trim() ||
+      !firstName.trim() ||
+      !studentId.trim() ||
+      !email.trim() ||
+      !password.trim()
+    ) {
       Alert.alert('Error', 'Please enter credentials');
       return;
     }
 
     const payload = {
-      last_name: lastName,
-      first_name: firstName,
-      middle_initial: middleInitial,
-      student_id: studentId,
-      section: section,
-      program: program,
-      year_level: yearLevel,
-      email: email,
-      password: password,
+      last_name: lastName.trim(),
+      first_name: firstName.trim(),
+      middle_initial: middleInitial.trim(),
+      student_id: studentId.trim(),
+      section: section.trim(),
+      program: program.trim(),
+      year_level: yearLevel.trim(),
+      email: email.trim(),
+      password: password.trim(),
+      student_id_photo: studentIdPhoto,
     };
 
     try {
-      const response = await fetch('http://10.0.0.34:8000/api/users/register/', {
+      const response = await fetch('http://192.168.1.6:8000/api/users/register/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -56,13 +66,31 @@ const SignupScreen = ({ navigation }) => {
     }
   };
 
+  const handleSelectPhoto = async () => {
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (permissionResult.granted === false) {
+      Alert.alert('Permission required', 'Permission to access photo library is required!');
+      return;
+    }
+    const pickerResult = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 1,
+    });
+    if (!pickerResult.canceled) {
+      const uri = pickerResult.assets && pickerResult.assets.length > 0 ? pickerResult.assets[0].uri : null;
+      setStudentIdPhoto(uri);
+    }
+  };
+
   const handleBackToLogin = () => {
     setModalVisible(false);
     navigation.navigate('Login');
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 20, justifyContent: 'center' }}>
       <Image
         source={require('../assets/univote-banner.png')}
         style={{ width: '100%', height: 100, resizeMode: 'contain', marginBottom: 20 }}
@@ -153,6 +181,17 @@ const SignupScreen = ({ navigation }) => {
         color="#000"
       />
 
+      <TouchableOpacity onPress={handleSelectPhoto} style={{ marginVertical: 10, padding: 10, backgroundColor: '#FFC72C', borderRadius: 5, alignItems: 'center' }}>
+        <Text style={{ color: '#002D62', fontWeight: 'bold' }}>Upload Student ID Photo</Text>
+      </TouchableOpacity>
+
+      {studentIdPhoto && (
+        <Image
+          source={{ uri: studentIdPhoto }}
+          style={{ width: 200, height: 150, resizeMode: 'contain', alignSelf: 'center', marginBottom: 10 }}
+        />
+      )}
+
       <TouchableOpacity style={styles.signUpButton} onPress={handleSignUp}>
         <Text style={styles.signUpButtonText}>SUBMIT</Text>
       </TouchableOpacity>
@@ -181,7 +220,7 @@ const SignupScreen = ({ navigation }) => {
           </View>
         </View>
       </Modal>
-    </View>
+    </ScrollView>
   );
 };
 
