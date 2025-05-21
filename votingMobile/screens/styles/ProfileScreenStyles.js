@@ -1,44 +1,77 @@
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: 'white', padding: 20 },
-  profileHeader: {
-    backgroundColor: '#FFC72C',
-    alignItems: 'center',
-    paddingVertical: 20,
-    borderRadius: 10,
-    marginTop: 20,
-    flex: 0.6,
+  container: {
+    flex: 1,
+    backgroundColor: 'white',
   },
-  profilePictureContainer: { marginBottom: 10 },
+  profileHeader: {
+    backgroundColor: '#002D62',
+    alignItems: 'center',
+    paddingVertical: 50,
+  },
+  profilePictureContainer: {
+    marginBottom: 30,
+    width: 110,
+    height: 110,
+    borderWidth: 3,
+    borderColor: 'white',
+    borderRadius: 55,
+    overflow: 'hidden',
+    top: 130,
+  },
+  profilePicture: {
+    width: 106,
+    height: 106,
+    borderRadius: 53,
+  },
   changePictureButton: {
     backgroundColor: '#002D62',
     paddingVertical: 6,
     paddingHorizontal: 12,
-    borderRadius: 5,
+    borderRadius: 10,
     marginBottom: 8,
     marginTop: 2,
-  },
-  buttonText: { color: 'white', fontSize: 14 },
-  editProfileButton: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
-  editProfileText: { fontSize: 14, marginLeft: 5 },
-  infoContainer: {
-    backgroundColor: '#001F3F',
-    padding: 15,
-    borderRadius: 10,
-    marginTop: 15,
-    flex: 0.6,
-    position: 'relative',
-    flexDirection: 'column',
+    top: 1,
     alignItems: 'center',
   },
-  infoText: {
+  buttonText: {
     color: 'white',
     fontSize: 14,
-    marginBottom: 5,
-    textAlign: 'center',
   },
-  label: { fontWeight: 'bold', color: '#FFC72C' },
+  editProfileButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 2,
+    top: 1,
+    left: 150, 
+  },
+  editProfileText: {
+    fontSize: 14,
+    marginLeft: 5,
+    color: '#002D62',
+  },
+  infoContainerColumn: {
+    backgroundColor: 'white',
+    padding: 15,
+    marginTop: 50,
+    flex: 1,
+  },
+  nameStudentEmailText: {
+    fontSize: 18,
+    color: '#002D62',
+    fontWeight: 'bold',
+    marginBottom: 10,
+    top: 150,
+  },
+  nameValue: {
+    color: 'black',
+    fontWeight: 'normal',
+  },
+  label: {
+    fontWeight: 'bold',
+    color: '#002D62',
+  },
   verifiedText: {
     color: 'green',
     fontWeight: 'bold',
@@ -48,19 +81,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  logoutButton: {
-    marginTop: 20,
-    backgroundColor: '#002D62',
-    paddingVertical: 13,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginBottom: 60,
-  },
-  logoutButtonText: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
   logoutButtonStyled: {
     backgroundColor: '#FFC72C',
     paddingVertical: 12,
@@ -69,6 +89,9 @@ const styles = StyleSheet.create({
     marginTop: 20,
     alignItems: 'center',
     marginBottom: 60,
+    width: '45%',
+    bottom: 20,
+    left: 120,
   },
   logoutButtonTextStyled: {
     fontSize: 16,
@@ -88,47 +111,17 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
   },
-  navButton: { alignItems: 'center' },
-  navText: { fontSize: 12 },
+  navButton: {
+    alignItems: 'center',
+  },
+  navText: {
+    fontSize: 12,
+  },
   errorText: {
     color: 'red',
     fontSize: 16,
     textAlign: 'center',
     marginTop: 20,
-  },
-  nameStudentEmailText: {
-    fontSize: 18,
-    color: '#DAA520', // goldenrod color similar to the photo
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  nameValue: {
-    color: 'white',
-    fontWeight: 'normal',
-  },
-  infoContainerColumn: {
-    backgroundColor: '#001F3F',
-    padding: 15,
-    borderRadius: 10,
-    marginTop: 15,
-    flex: 0.6,
-    position: 'relative',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  namePosition: {
-    marginBottom: 30,
-  },
-  emailPosition: {
-    marginTop: 20,
-    left: -39,
-    right: 1,
-  },
-  studentEmailAlign: {
-    alignSelf: 'flex-start',
-    left: 45,
-    right: 1,
   },
   overlayContainer: {
     flex: 1,
@@ -137,7 +130,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   overlayContent: {
-    backgroundColor: '#FFC72C',
+    backgroundColor: 'white',
     padding: 30,
     borderRadius: 10,
     alignItems: 'center',
@@ -163,13 +156,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     color: '#002D62',
     backgroundColor: 'white',
-  },
-  overlayContent: {
-    backgroundColor: '#FFC72C',
-    padding: 30,
-    borderRadius: 10,
-    alignItems: 'center',
-    width: '90%',
   },
 });
 

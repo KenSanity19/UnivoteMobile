@@ -87,11 +87,14 @@ const ProfileScreen = ({ navigation }) => {
       <View style={styles.profileHeader}>
         <View style={styles.profilePictureContainer}>
           {imageUri ? (
-            <Image source={{ uri: imageUri }} style={{ width: 240, height: 240, borderRadius: 120, marginBottom: 10 }} />
+            <Image source={{ uri: imageUri }} style={styles.profilePicture} resizeMode="cover" />
           ) : (
             <Icon name="user-circle" size={240} color="black" />
           )}
         </View>
+      </View>
+
+      <View style={styles.infoContainerColumn}>
         <TouchableOpacity style={styles.changePictureButton} onPress={handleChangePicture}>
           <Text style={styles.buttonText}>Change profile picture</Text>
         </TouchableOpacity>
@@ -99,9 +102,6 @@ const ProfileScreen = ({ navigation }) => {
           <Icon name="pencil" size={14} color="black" />
           <Text style={styles.editProfileText}> Edit Profile</Text>
         </TouchableOpacity>
-      </View>
-
-      <View style={styles.infoContainerColumn}>
         <Text style={[styles.nameStudentEmailText, styles.namePosition]}>
           <Text style={styles.label}>Name: </Text>
           <Text style={styles.nameValue}>{profile.first_name} {profile.last_name}</Text>
@@ -114,9 +114,7 @@ const ProfileScreen = ({ navigation }) => {
           <Text style={styles.label}>Email: </Text>
           <Text style={styles.nameValue}>{profile.email}</Text>
         </Text>
-        <Text style={styles.verifiedText}>
-          Verified <Icon name="check" size={16} color="green" />
-        </Text>
+        {/* Verified text removed as per user request */}
       </View>
 
       <View style={styles.bottomNav}>
