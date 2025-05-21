@@ -1,0 +1,94 @@
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#002D62',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    padding: 20,
+  },
+  upperContainer: {
+    marginTop: 40,
+    marginBottom: 30,
+    alignItems: 'center',
+  },
+  logo: {
+    width: 120,
+    height: 120,
+    marginBottom: 10,
+    resizeMode: 'contain',
+  },
+  logoText: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: 'white',
+    marginBottom: 5,
+    textAlign: 'center',
+  },
+  vStyle: {
+    color: '#FFC72C',
+  },
+  tagline: {
+    color: 'white',
+    fontSize: 12,
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  highlight: {
+    color: '#FFC72C',
+    fontWeight: 'bold',
+  },
+  title: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: 'white',
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  instructions: {
+    color: 'white',
+    fontSize: 12,
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  input: {
+    width: 380,
+    backgroundColor: 'white',
+    padding: 12,
+    borderRadius: 8,
+    fontSize: 16,
+    marginBottom: 20,
+    color: '#000',
+  },
+  resetButton: {
+    backgroundColor: '#FFC72C',
+    paddingVertical: 12,
+    paddingHorizontal: 50,
+    borderRadius: 8,
+    marginBottom: 15,
+  },
+  resetButtonText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#002D62',
+    textAlign: 'center',
+  },
+  backButton: {
+    paddingVertical: 15,
+    borderRadius: 8,
+  },
+  backButtonText: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#FFC72C',
+    textAlign: 'center',
+  },
+  middleContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+});
+
+export default styles;

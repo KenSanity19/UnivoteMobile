@@ -65,7 +65,7 @@ const HomeScreen = ({ navigation }) => {
 
   const fetchPoll = async () => {
     try {
-      const response = await fetch('http://192.168.1.6:8000/api/results/');
+      const response = await fetch('http://10.0.0.34:8000/api/results/');
       if (!response.ok) {
         throw new Error('Network response was not ok: ' + response.status);
       }
@@ -81,7 +81,7 @@ const HomeScreen = ({ navigation }) => {
 
   const fetchCandidates = async () => {
     try {
-      const response = await fetch('http://192.168.1.6:8000/api/candidates/');
+      const response = await fetch('http://10.0.0.34:8000/api/candidates/');
       if (!response.ok) {
         throw new Error('Network response was not ok: ' + response.status);
       }

@@ -84,6 +84,19 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     color: '#002D62'
+  },
+  signUpButton: {
+    backgroundColor: '#FFC72C',
+    paddingVertical: 12,
+    paddingHorizontal: 50,
+    borderRadius: 8,
+    marginTop: 15,
+  },
+  signUpText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#002D62',
+    textAlign: 'center',
   }
 });
 

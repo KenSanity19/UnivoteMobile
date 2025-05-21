@@ -1,0 +1,49 @@
+import React, { useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity, Alert } from 'react-native';
+import styles from './styles/ForgotPasswordScreenStyles';
+
+const ForgotPasswordScreen = ({ navigation }) => {
+  const [email, setEmail] = useState('');
+
+  const handlePasswordReset = () => {
+    // Placeholder for password reset logic
+    Alert.alert('Password Reset', `If an account with email ${email} exists, a password reset link will be sent.`);
+    navigation.goBack();
+  };
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.upperContainer}>
+        <Text style={styles.logoText}>
+          UNI<Text style={styles.vStyle}>V</Text>OTE
+        </Text>
+        <Text style={styles.tagline}>
+          YOUR <Text style={styles.highlight}>VOICE</Text>. YOUR <Text style={styles.highlight}>CHOICE</Text>. YOUR <Text style={styles.highlight}>FUTURE</Text>.
+        </Text>
+      </View>
+      <View style={styles.middleContainer}>
+        <Text style={styles.title}>Forgot Password</Text>
+        <Text style={styles.instructions}>
+          Enter your email address below and we'll send you a link to reset your password.
+        </Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Email"
+          placeholderTextColor="#000"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          keyboardType="email-address"
+        />
+        <TouchableOpacity style={styles.resetButton} onPress={handlePasswordReset}>
+          <Text style={styles.resetButtonText}>Send Reset Link</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+          <Text style={styles.backButtonText}>Back to Login</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+};
+
+export default ForgotPasswordScreen;

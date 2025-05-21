@@ -11,6 +11,8 @@ import VoteScreen from './screens/VoteScreen';
 import NotificationScreen from './screens/NotificationScreen';
 import GuideScreen from './screens/GuideScreen';
 import SuccessScreen from './screens/SuccessScreen';
+import ForgotPasswordScreen from './screens/ForgotPasswordScreen';
+import SignupScreen from './screens/SignupScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -28,6 +30,8 @@ export default function App() {
             <Stack.Screen name='Guide' component={GuideScreen} />
             <Stack.Screen name="Success" component={SuccessScreen} />
             <Stack.Screen name="CandidatesInfo" component={require('./screens/CandidatesInfoScreen').default} />
+            <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
+            <Stack.Screen name="SignUp" component={SignupScreen} />
           </Stack.Navigator>
         </NavigationContainer>
       </NotificationProvider>

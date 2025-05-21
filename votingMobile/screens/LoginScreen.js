@@ -17,7 +17,7 @@ const LoginScreen = ({ navigation }) => {
 
   const handleLogin = async () => {
     try {
-      const response = await fetch('http://192.168.1.6:8000/api/api-token-auth/', {
+      const response = await fetch('http://10.0.0.34:8000/api/api-token-auth/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -103,13 +103,20 @@ const LoginScreen = ({ navigation }) => {
           />
           <Text style={styles.rememberText}>Remember me</Text>
         </View>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
           <Text style={styles.forgotPassword}>Forgot password</Text>
         </TouchableOpacity>
       </View>
 
       <TouchableOpacity style={styles.signInButton} onPress={handleLogin}>
         <Text style={styles.signInText}>SIGN IN</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.signUpButton}
+        onPress={() => navigation.navigate('SignUp')}
+      >
+        <Text style={styles.signUpText}>SIGN UP</Text>
       </TouchableOpacity>
     </View>
   );
