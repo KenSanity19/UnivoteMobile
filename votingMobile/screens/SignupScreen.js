@@ -12,59 +12,67 @@ const SignupScreen = ({ navigation }) => {
   const [program, setProgram] = useState('');
   const [yearLevel, setYearLevel] = useState('');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  // Removed password state as per user request
   const [studentIdPhoto, setStudentIdPhoto] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
 
-  const handleSignUp = async () => {
-    // Trim inputs to avoid spaces-only values
-    if (
-      !lastName.trim() ||
-      !firstName.trim() ||
-      !studentId.trim() ||
-      !email.trim() ||
-      !password.trim()
-    ) {
-      Alert.alert('Error', 'Please enter credentials');
-      return;
-    }
-
-    const payload = {
-      last_name: lastName.trim(),
-      first_name: firstName.trim(),
-      middle_initial: middleInitial.trim(),
-      student_id: studentId.trim(),
-      section: section.trim(),
-      program: program.trim(),
-      year_level: yearLevel.trim(),
-      email: email.trim(),
-      password: password.trim(),
-      student_id_photo: studentIdPhoto,
-    };
-
-    try {
-      const response = await fetch('http://192.168.1.6:8000/api/users/register/', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (response.ok) {
-        setModalVisible(true);
-      } else {
-        const errorData = await response.json();
-        let errorMessage = 'Failed to register. Please try again.';
-        if (errorData && typeof errorData === 'object') {
-          errorMessage = Object.values(errorData).flat().join('\n');
+    const handleSignUp = async () => {
+        // Trim inputs to avoid spaces-only values
+        if (
+          !lastName.trim() ||
+          !firstName.trim() ||
+          !studentId.trim() ||
+          !email.trim()
+        ) {
+          Alert.alert('Error', 'Please enter credentials');
+          return;
         }
-        Alert.alert('Registration Error', errorMessage);
-      }
-    } catch (error) {
-      Alert.alert('Network Error', 'Unable to connect to the server.');
-    }
-  };
+
+        const formData = new FormData();
+        formData.append('last_name', lastName.trim());
+        formData.append('first_name', firstName.trim());
+        formData.append('middle_initial', middleInitial.trim());
+        formData.append('student_id', studentId.trim());
+        formData.append('section', section.trim());
+        formData.append('program', program.trim());
+        formData.append('year_level', yearLevel.trim());
+        formData.append('email', email.trim());
+        // Removed password from formData as per user request
+
+        if (studentIdPhoto) {
+          // Extract filename and type from URI
+          const uriParts = studentIdPhoto.split('.');
+          const fileType = uriParts[uriParts.length - 1];
+          formData.append('photo', {
+            uri: studentIdPhoto,
+            name: `photo.${fileType}`,
+            type: `image/${fileType}`,
+          });
+        }
+
+        try {
+          const response = await fetch('http://192.168.1.6:8000/api/users/register/', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'multipart/form-data',
+            },
+            body: formData,
+          });
+
+          if (response.ok) {
+            setModalVisible(true);
+          } else {
+            const errorData = await response.json();
+            let errorMessage = 'Failed to register. Please try again.';
+            if (errorData && typeof errorData === 'object') {
+              errorMessage = Object.values(errorData).flat().join('\n');
+            }
+            Alert.alert('Registration Error', errorMessage);
+          }
+        } catch (error) {
+          Alert.alert('Network Error', 'Unable to connect to the server.');
+        }
+      };
 
   const handleSelectPhoto = async () => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
