@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#002D62',
+    backgroundColor: '#032858',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20
@@ -78,6 +78,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFC72C',
     paddingVertical: 12,
     paddingHorizontal: 50,
+    marginBottom:25,
     borderRadius: 8
   },
   signInText: {
@@ -97,6 +98,15 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#002D62',
     textAlign: 'center',
+  },
+  newToText: {
+    color: 'white',
+    fontSize: 14,
+    marginTop: 15,
+  },
+  applyRegistrationText: {
+    fontWeight: 'bold',
+    color: '#FFC72C',
   }
 });
 

@@ -1,5 +1,5 @@
 import React, { useState, useContext } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Alert, Image } from 'react-native';
 import { Checkbox } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -64,12 +64,7 @@ const LoginScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.logo}>
-        UNI<Text style={styles.vStyle}>V</Text>OTE
-      </Text>
-      <Text style={styles.tagline}>
-        YOUR <Text style={styles.highlight}>VOICE</Text>. YOUR <Text style={styles.highlight}>CHOICE</Text>. YOUR <Text style={styles.highlight}>FUTURE</Text>.
-      </Text>
+      <Image source={require('../assets/univote-banner.png')} style={{ width: '100%', height: 100, resizeMode: 'contain', marginBottom: 20 }} />
 
       <TextInput
         style={styles.input}
@@ -112,12 +107,15 @@ const LoginScreen = ({ navigation }) => {
         <Text style={styles.signInText}>SIGN IN</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity
-        style={styles.signUpButton}
-        onPress={() => navigation.navigate('SignUp')}
-      >
-        <Text style={styles.signUpText}>SIGN UP</Text>
-      </TouchableOpacity>
+      <Text style={styles.newToText}>
+        New to UniVote?{' '}
+        <Text
+          style={styles.applyRegistrationText}
+          onPress={() => navigation.navigate('SignUp')}
+        >
+          Apply for registration
+        </Text>
+      </Text>
     </View>
   );
 };

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Alert, Modal, StyleSheet } from 'react-native';
-import styles from './styles/LoginScreenStyles';
+import { View, Text, TextInput, TouchableOpacity, Alert, Modal, Image } from 'react-native';
+import styles from './styles/SignupScreenStyles';
 
 const SignupScreen = ({ navigation }) => {
   const [lastName, setLastName] = useState('');
@@ -63,80 +63,83 @@ const SignupScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.logo}>Sign Up</Text>
+      <Image
+        source={require('../assets/univote-banner.png')}
+        style={{ width: '100%', height: 100, resizeMode: 'contain', marginBottom: 20 }}
+      />
+      <Text style={{ color: '#fff', marginBottom: 10 }}>Please fill in the information</Text>
+
+      <TextInput
+        style={styles.input}
+        placeholder="Last Name"
+        placeholderTextColor="#002D62"
+        value={lastName}
+        onChangeText={setLastName}
+        selectionColor="#002D62"
+        color="#000"
+      />
+      <TextInput
+        style={styles.input}
+        placeholder="First Name"
+        placeholderTextColor="#002D62"
+        value={firstName}
+        onChangeText={setFirstName}
+        selectionColor="#002D62"
+        color="#000"
+      />
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <TextInput
-          style={[styles.input, { flex: 2, marginRight: 5 }]}
-          placeholder="Last Name"
-          placeholderTextColor="#002D62"
-          value={lastName}
-          onChangeText={setLastName}
-          selectionColor="#002D62"
-          color="#002D62"
-        />
-        <TextInput
-          style={[styles.input, { flex: 2, marginRight: 5 }]}
-          placeholder="First Name"
-          placeholderTextColor="#002D62"
-          value={firstName}
-          onChangeText={setFirstName}
-          selectionColor="#002D62"
-          color="#002D62"
-        />
-        <TextInput
-          style={[styles.input, { flex: 1 }]}
+          style={[styles.input, { flex: 1, marginRight: 5 }]}
           placeholder="M.I"
           placeholderTextColor="#002D62"
           value={middleInitial}
           onChangeText={setMiddleInitial}
           maxLength={1}
           selectionColor="#002D62"
-          color="#002D62"
+          color="#000"
+        />
+        <TextInput
+          style={[styles.input, { flex: 2 }]}
+          placeholder="Student ID"
+          placeholderTextColor="#002D62"
+          value={studentId}
+          onChangeText={setStudentId}
+          selectionColor="#002D62"
+          color="#000"
         />
       </View>
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <TextInput
-          style={[styles.input, { flex: 2, marginRight: 5 }]}
-          placeholder="Student ID Number"
-          placeholderTextColor="#002D62"
-          value={studentId}
-          onChangeText={setStudentId}
-          selectionColor="#002D62"
-          color="#002D62"
-        />
-        <TextInput
-          style={[styles.input, { flex: 2 }]}
+          style={[styles.input, { flex: 1, marginRight: 5 }]}
           placeholder="Section"
           placeholderTextColor="#002D62"
           value={section}
           onChangeText={setSection}
           selectionColor="#002D62"
-          color="#002D62"
+          color="#000"
         />
-      </View>
-
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <TextInput
-          style={[styles.input, { flex: 2, marginRight: 5 }]}
+          style={[styles.input, { flex: 1 }]}
           placeholder="Program"
           placeholderTextColor="#002D62"
           value={program}
           onChangeText={setProgram}
           selectionColor="#002D62"
-          color="#002D62"
-        />
-        <TextInput
-          style={[styles.input, { flex: 2 }]}
-          placeholder="Year Level"
-          placeholderTextColor="#002D62"
-          value={yearLevel}
-          onChangeText={setYearLevel}
-          selectionColor="#002D62"
-          color="#002D62"
+          color="#000"
         />
       </View>
+
+      <TextInput
+        style={styles.input}
+        placeholder="Year Level"
+        placeholderTextColor="#002D62"
+        value={yearLevel}
+        onChangeText={setYearLevel}
+        selectionColor="#002D62"
+        color="#000"
+      />
 
       <TextInput
         style={styles.input}
@@ -147,22 +150,17 @@ const SignupScreen = ({ navigation }) => {
         autoCapitalize="none"
         keyboardType="email-address"
         selectionColor="#002D62"
-        color="#002D62"
+        color="#000"
       />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        placeholderTextColor="#002D62"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-        selectionColor="#002D62"
-        color="#002D62"
-      />
+      <TouchableOpacity style={styles.signUpButton} onPress={handleSignUp}>
+        <Text style={styles.signUpButtonText}>SUBMIT</Text>
+      </TouchableOpacity>
 
-      <TouchableOpacity style={styles.signInButton} onPress={handleSignUp}>
-        <Text style={styles.signInText}>SUBMIT</Text>
+      <TouchableOpacity onPress={() => navigation.navigate('Login')} style={{ marginTop: 20, alignItems: 'center' }}>
+        <Text style={{ color: '#fff' }}>
+          Already have an account?? <Text style={{ color: '#FFC72C', fontWeight: 'bold' }}>Log In</Text>
+        </Text>
       </TouchableOpacity>
 
       <Modal
@@ -171,14 +169,14 @@ const SignupScreen = ({ navigation }) => {
         animationType="fade"
         onRequestClose={() => setModalVisible(false)}
       >
-        <View style={modalStyles.overlay}>
-          <View style={modalStyles.modalContent}>
-            <Text style={modalStyles.message}>Submitted successfully!</Text>
-            <Text style={{color: '#002D62', fontSize: 16, marginBottom: 20, textAlign: 'center'}}>
+        <View style={styles.overlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.message}>Submitted successfully!</Text>
+            <Text style={{ color: '#002D62', fontSize: 16, marginBottom: 20, textAlign: 'center' }}>
               Let us verify your application and wait for few days.
             </Text>
-            <TouchableOpacity style={modalStyles.backButton} onPress={handleBackToLogin}>
-              <Text style={modalStyles.backButtonText}>Back to Login</Text>
+            <TouchableOpacity style={styles.backButton} onPress={handleBackToLogin}>
+              <Text style={styles.backButtonText}>Back to Login</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -186,38 +184,5 @@ const SignupScreen = ({ navigation }) => {
     </View>
   );
 };
-
-const modalStyles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  modalContent: {
-    backgroundColor: '#FFC72C',
-    padding: 30,
-    borderRadius: 10,
-    alignItems: 'center',
-    width: '80%',
-  },
-  message: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#002D62',
-    marginBottom: 20,
-  },
-  backButton: {
-    backgroundColor: '#002D62',
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 8,
-  },
-  backButtonText: {
-    color: '#FFC72C',
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-});
 
 export default SignupScreen;
