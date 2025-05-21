@@ -1,13 +1,39 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Alert, Modal } from 'react-native';
 import styles from './styles/ForgotPasswordScreenStyles';
 
 const ForgotPasswordScreen = ({ navigation }) => {
   const [email, setEmail] = useState('');
+  const [overlayVisible, setOverlayVisible] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   const handlePasswordReset = () => {
-    // Placeholder for password reset logic
-    Alert.alert('Password Reset', `If an account with email ${email} exists, a password reset link will be sent.`);
+    if (!email) {
+      Alert.alert('Error', 'Invalid or empty email');
+      return;
+    }
+    // Show overlay instead of alert and navigation
+    setOverlayVisible(true);
+  };
+
+  const handleSubmitNewPassword = () => {
+    if (!email) {
+      Alert.alert('Error', 'Please enter your email first.');
+      setOverlayVisible(false);
+      return;
+    }
+    if (!newPassword || !confirmPassword) {
+      Alert.alert('Error', 'Please fill in both password fields.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      Alert.alert('Error', 'Passwords do not match.');
+      return;
+    }
+    // Placeholder for password change logic
+    Alert.alert('Success', `Password changed for email ${email}`);
+    setOverlayVisible(false);
     navigation.goBack();
   };
 
@@ -42,6 +68,44 @@ const ForgotPasswordScreen = ({ navigation }) => {
           <Text style={styles.backButtonText}>Back to Login</Text>
         </TouchableOpacity>
       </View>
+
+      <Modal
+        visible={overlayVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setOverlayVisible(false)}
+      >
+        <View style={styles.overlayContainer}>
+          <View style={styles.overlayContent}>
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => setOverlayVisible(false)}
+            >
+              <Text style={styles.closeButtonText}>X</Text>
+            </TouchableOpacity>
+            <Text style={styles.overlayTitle}>Reset Password</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="New Password"
+              placeholderTextColor="#000"
+              secureTextEntry={true}
+              value={newPassword}
+              onChangeText={setNewPassword}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Confirm Password"
+              placeholderTextColor="#000"
+              secureTextEntry={true}
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+            />
+            <TouchableOpacity style={styles.submitButton} onPress={handleSubmitNewPassword}>
+              <Text style={styles.submitButtonText}>Submit</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };

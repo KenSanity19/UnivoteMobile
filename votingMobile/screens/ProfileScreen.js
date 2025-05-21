@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { View, Text, ActivityIndicator, Alert, TouchableOpacity, Image } from 'react-native';
+import { View, Text, ActivityIndicator, Alert, TouchableOpacity, Image, Modal, TextInput } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import * as ImagePicker from 'expo-image-picker';
 import { AuthContext } from '../contexts/AuthContext';
@@ -10,6 +10,10 @@ const ProfileScreen = ({ navigation }) => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [imageUri, setImageUri] = useState(null);
+  const [isEditOverlayVisible, setIsEditOverlayVisible] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editYearLevel, setEditYearLevel] = useState('');
+  const [editProgram, setEditProgram] = useState('');
 
   useEffect(() => {
     if (!token) {
@@ -91,17 +95,28 @@ const ProfileScreen = ({ navigation }) => {
         <TouchableOpacity style={styles.changePictureButton} onPress={handleChangePicture}>
           <Text style={styles.buttonText}>Change profile picture</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.editProfileButton}>
+        <TouchableOpacity style={styles.editProfileButton} onPress={() => setIsEditOverlayVisible(true)}>
           <Icon name="pencil" size={14} color="black" />
           <Text style={styles.editProfileText}> Edit Profile</Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.infoContainerColumn}>
-        <Text style={[styles.nameStudentEmailText, styles.namePosition]}><Text style={styles.label}>Name: </Text><Text style={styles.nameValue}>{profile.first_name} {profile.last_name}</Text></Text>
-        <Text style={[styles.nameStudentEmailText, styles.studentEmailAlign]}><Text style={styles.label}>Student ID: </Text><Text style={styles.nameValue}>{profile.student_id || 'N/A'}</Text></Text>
-        <Text style={[styles.nameStudentEmailText, styles.emailPosition]}><Text style={styles.label}>Email: </Text><Text style={styles.nameValue}>{profile.email}</Text></Text>
-        <Text style={styles.verifiedText}>Verified <Icon name="check" size={16} color="green" /></Text>
+        <Text style={[styles.nameStudentEmailText, styles.namePosition]}>
+          <Text style={styles.label}>Name: </Text>
+          <Text style={styles.nameValue}>{profile.first_name} {profile.last_name}</Text>
+        </Text>
+        <Text style={[styles.nameStudentEmailText, styles.studentEmailAlign]}>
+          <Text style={styles.label}>Student ID: </Text>
+          <Text style={styles.nameValue}>{profile.student_id || 'N/A'}</Text>
+        </Text>
+        <Text style={[styles.nameStudentEmailText, styles.emailPosition]}>
+          <Text style={styles.label}>Email: </Text>
+          <Text style={styles.nameValue}>{profile.email}</Text>
+        </Text>
+        <Text style={styles.verifiedText}>
+          Verified <Icon name="check" size={16} color="green" />
+        </Text>
       </View>
 
       <View style={styles.bottomNav}>
@@ -119,7 +134,7 @@ const ProfileScreen = ({ navigation }) => {
       </View>
 
       <TouchableOpacity
-        style={styles.logoutButton}
+        style={styles.logoutButtonStyled}
         onPress={() => {
           setToken(null); // Clear the authentication token on logout
           navigation.reset({
@@ -128,8 +143,44 @@ const ProfileScreen = ({ navigation }) => {
           });
         }}
       >
-        <Text style={styles.logoutButtonText}>Log Out</Text>
+        <Text style={styles.logoutButtonTextStyled}>Log Out</Text>
       </TouchableOpacity>
+
+      <Modal
+        visible={isEditOverlayVisible}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setIsEditOverlayVisible(false)}
+      >
+        <View style={styles.overlayContainer}>
+          <View style={styles.overlayContent}>
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => setIsEditOverlayVisible(false)}
+            >
+              <Text style={styles.closeButtonText}>X</Text>
+            </TouchableOpacity>
+            <TextInput
+              style={styles.textInput}
+              placeholder="Edit your name"
+              value={editName}
+              onChangeText={setEditName}
+            />
+            <TextInput
+              style={[styles.textInput, { marginTop: 10 }]}
+              placeholder="Edit your year level"
+              value={editYearLevel}
+              onChangeText={setEditYearLevel}
+            />
+            <TextInput
+              style={[styles.textInput, { marginTop: 10 }]}
+              placeholder="Edit your program"
+              value={editProgram}
+              onChangeText={setEditProgram}
+            />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };

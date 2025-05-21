@@ -61,6 +61,21 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 16,
   },
+  logoutButtonStyled: {
+    backgroundColor: '#FFC72C',
+    paddingVertical: 12,
+    paddingHorizontal: 50,
+    borderRadius: 8,
+    marginTop: 20,
+    alignItems: 'center',
+    marginBottom: 60,
+  },
+  logoutButtonTextStyled: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#002D62',
+    textAlign: 'center',
+  },
   bottomNav: {
     position: 'absolute',
     bottom: 0,
@@ -103,17 +118,58 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   namePosition: {
-    marginBottom: 100,
+    marginBottom: 30,
   },
   emailPosition: {
-    marginTop: 100,
-    left: -41,
+    marginTop: 20,
+    left: -39,
     right: 1,
   },
   studentEmailAlign: {
     alignSelf: 'flex-start',
     left: 45,
     right: 1,
+  },
+  overlayContainer: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  overlayContent: {
+    backgroundColor: '#FFC72C',
+    padding: 30,
+    borderRadius: 10,
+    alignItems: 'center',
+    width: '80%',
+  },
+  closeButton: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    padding: 5,
+  },
+  closeButtonText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#002D62',
+  },
+  textInput: {
+    width: '100%',
+    height: 40,
+    borderColor: '#002D62',
+    borderWidth: 1,
+    borderRadius: 5,
+    paddingHorizontal: 10,
+    color: '#002D62',
+    backgroundColor: 'white',
+  },
+  overlayContent: {
+    backgroundColor: '#FFC72C',
+    padding: 30,
+    borderRadius: 10,
+    alignItems: 'center',
+    width: '90%',
   },
 });
 

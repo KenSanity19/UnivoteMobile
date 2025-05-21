@@ -1,21 +1,47 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, Image, Modal, ScrollView } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import styles from './styles/NotificationScreenStyles';
 import { NotificationContext } from '../contexts/NotificationContext';
+import { AuthContext } from '../contexts/AuthContext';
 
 const NotificationScreen = ({ navigation }) => {
-  const { notifications, votedCandidates } = useContext(NotificationContext);
+  const { notifications } = useContext(NotificationContext);
+  const { token } = useContext(AuthContext);
   const [modalVisible, setModalVisible] = useState(false);
+  const [selectedNotification, setSelectedNotification] = useState(null);
+  const [fetchedVotedCandidates, setFetchedVotedCandidates] = useState(null);
+
+  const fetchVotedCandidates = async () => {
+    try {
+      const response = await fetch('http://192.168.1.6:8000/api/votes/user_votes/', {
+        headers: {
+          Authorization: `Token ${token}`,
+        },
+      });
+      if (!response.ok) {
+        throw new Error('Failed to fetch voted candidates');
+      }
+      const data = await response.json();
+      setFetchedVotedCandidates(data);
+    } catch (error) {
+      console.error('Error fetching voted candidates:', error);
+      setFetchedVotedCandidates([]);
+    }
+  };
 
   const handleNotificationPress = (notification) => {
+    setSelectedNotification(notification);
     if (notification.type === 'vote_success') {
+      fetchVotedCandidates();
       setModalVisible(true);
     }
   };
 
   const closeModal = () => {
     setModalVisible(false);
+    setSelectedNotification(null);
+    setFetchedVotedCandidates(null);
   };
 
   // Helper function to format timestamps
@@ -120,10 +146,10 @@ const NotificationScreen = ({ navigation }) => {
           <View style={styles.modalContainer}>
             <Text style={styles.positionTitle}>Your Voted Candidates</Text>
             <ScrollView style={styles.candidatesList}>
-              {votedCandidates.length === 0 ? (
+              {!fetchedVotedCandidates || fetchedVotedCandidates.length === 0 ? (
                 <Text>No voted candidates found.</Text>
               ) : (
-                votedCandidates.map(({ position, candidate }, index) => {
+                fetchedVotedCandidates.map(({ position_name, candidate }, index) => {
                   const isAbstain = candidate && candidate.name && candidate.name.toLowerCase().includes('abstain');
                   const imageSource = isAbstain
                     ? require('../assets/abstain.png')
@@ -140,7 +166,7 @@ const NotificationScreen = ({ navigation }) => {
 
                   return (
                     <View key={index} style={styles.positionSection}>
-                      <Text style={styles.positionTitle}>{position.toUpperCase()}</Text>
+                      <Text style={styles.positionTitle}>{position_name.toUpperCase()}</Text>
                       <Image source={imageSource} style={styles.selectedCandidateImage} />
                       <Text style={styles.selectedCandidateName}>{candidateName}</Text>
                     </View>
