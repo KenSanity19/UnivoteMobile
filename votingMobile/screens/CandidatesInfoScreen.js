@@ -9,17 +9,22 @@ const CandidatesInfoScreen = ({ route, navigation }) => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Icon name="arrow-left" size={24} color="black" />
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.arrow}>
+          <Icon name="arrow-left" size={29} color="#FFC72C" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Candidate Info</Text>
       </View>
-      <ScrollView contentContainerStyle={styles.content}>
+
+      {/* Overlapping Profile Photo */}
+      <View style={styles.profileWrapper}>
         {candidate.photo ? (
           <Image source={{ uri: candidate.photo }} style={styles.photo} />
         ) : (
           <View style={styles.photoPlaceholder} />
         )}
+      </View>
+
+      <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.name}>
           {candidate.first_name} {candidate.last_name}
         </Text>
@@ -27,25 +32,27 @@ const CandidatesInfoScreen = ({ route, navigation }) => {
           {candidate.position?.name || 'No Position'}
         </Text>
 
-        <Text style={styles.sectionTitle}>Program</Text>
-        <Text style={styles.sectionContent}>
-          {candidate.program || 'N/A'}
-        </Text>
+        <View style={styles.sectionBox}>
+          <Text style={styles.sectionTitle}>Program</Text>
+          <Text style={styles.sectionContent}>
+            {candidate.program || 'N/A'}
+          </Text>
 
-        <Text style={styles.sectionTitle}>Year Level</Text>
-        <Text style={styles.sectionContent}>
-          {candidate.year_level || 'N/A'}
-        </Text>
+          <Text style={styles.sectionTitle}>Year Level</Text>
+          <Text style={styles.sectionContent}>
+            {candidate.year_level || 'N/A'}
+          </Text>
 
-        <Text style={styles.sectionTitle}>Achievements</Text>
-        <Text style={styles.sectionContent}>
-          {candidate.achievements || 'No achievements available.'}
-        </Text>
+          <Text style={styles.sectionTitle}>Achievements</Text>
+          <Text style={styles.sectionContent}>
+            {candidate.achievements || 'No achievements available.'}
+          </Text>
 
-        <Text style={styles.sectionTitle}>Experience</Text>
-        <Text style={styles.sectionContent}>
-          {candidate.experience || 'No experience information available.'}
-        </Text>
+          <Text style={styles.sectionTitle}>Experience</Text>
+          <Text style={styles.sectionContent}>
+            {candidate.experience || 'No experience information available.'}
+          </Text>
+        </View>
       </ScrollView>
     </View>
   );

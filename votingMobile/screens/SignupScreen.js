@@ -51,7 +51,7 @@ const SignupScreen = ({ navigation }) => {
         }
 
         try {
-          const response = await fetch('http://192.168.1.6:8000/api/users/register/', {
+          const response = await fetch('http://10.0.0.34:8000/api/users/register/', {
             method: 'POST',
             headers: {
               'Content-Type': 'multipart/form-data',

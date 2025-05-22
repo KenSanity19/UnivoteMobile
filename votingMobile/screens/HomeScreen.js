@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import styles from './styles/HomeScreenStyles';
-import Header1 from '../assets/Header1.png';
 
 const HomeScreen = ({ navigation }) => {
   const [timeLeft, setTimeLeft] = useState({
@@ -65,7 +64,7 @@ const HomeScreen = ({ navigation }) => {
 
   const fetchPoll = async () => {
     try {
-      const response = await fetch('http://192.168.1.6:8000/api/results/');
+      const response = await fetch('http://10.0.0.34:8000/api/results/');
       if (!response.ok) {
         throw new Error('Network response was not ok: ' + response.status);
       }
@@ -81,7 +80,7 @@ const HomeScreen = ({ navigation }) => {
 
   const fetchCandidates = async () => {
     try {
-      const response = await fetch('http://192.168.1.6:8000/api/candidates/');
+      const response = await fetch('http://10.0.0.34:8000/api/candidates/');
       if (!response.ok) {
         throw new Error('Network response was not ok: ' + response.status);
       }
@@ -114,7 +113,6 @@ const HomeScreen = ({ navigation }) => {
   return (
     <View style={styles.container}>
       {/* Header Image */}
-      <Image source={Header1} style={styles.headerImage} resizeMode="cover" />
 
       {/* Countdown Timer */}
       <View style={styles.countdownContainer}>
@@ -253,7 +251,7 @@ const HomeScreen = ({ navigation }) => {
                           </View>
                           <TouchableOpacity
                             style={{
-                              backgroundColor: '#007bff',
+                              backgroundColor: '#002D62',
                               paddingVertical: 5,
                               paddingHorizontal: 10,
                               borderRadius: 5,

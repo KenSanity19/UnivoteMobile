@@ -13,6 +13,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#002D62',
     padding: 15,
     borderRadius: 10,
+    top: 70,
   },
   countdownTitle: { color: 'white', fontWeight: 'bold', textAlign: 'center' },
   timerRow: {
@@ -37,8 +38,11 @@ const styles = StyleSheet.create({
     padding: 15,
     marginBottom: 10,
     borderRadius: 10,
+    width: '80%',
+    top: 180,
+    left: 42,
   },
-  sectionText: { fontWeight: 'bold' },
+  sectionText: { fontWeight: 'bold', },
   expandedContent: {
     backgroundColor: '#f5f5f5',
     padding: 10,
@@ -59,6 +63,9 @@ const styles = StyleSheet.create({
   },
   navButton: { alignItems: 'center' },
   navText: { fontSize: 12 },
+  sectionsContainer: {
+    alignItems: 'center',
+  },
 });
 
 export default styles;
