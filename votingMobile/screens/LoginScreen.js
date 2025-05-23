@@ -17,7 +17,7 @@ const LoginScreen = ({ navigation }) => {
 
   const handleLogin = async () => {
     try {
-      const response = await fetch('http://10.0.0.34:8000/api/api-token-auth/', {
+      const response = await fetch('http://192.168.1.8:8000/api/api-token-auth/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

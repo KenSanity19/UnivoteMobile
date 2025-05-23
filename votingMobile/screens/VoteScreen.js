@@ -29,7 +29,7 @@ const VoteScreen = ({ navigation }) => {
   useEffect(() => {
     const fetchCandidates = async () => {
       try {
-        const response = await fetch('http://10.0.0.34:8000/api/candidates/', {
+        const response = await fetch('http://192.168.1.8:8000/api/candidates/', {
           headers: {
             Authorization: `Token ${token}`,
           },
@@ -70,7 +70,7 @@ const VoteScreen = ({ navigation }) => {
 
     const checkVoteStatus = async () => {
       try {
-        const response = await fetch('http://10.0.0.34:8000/api/users/vote_status/', {
+        const response = await fetch('http://192.168.1.8:8000/api/users/vote_status/', {
           headers: {
             Authorization: `Token ${token}`,
           },
@@ -228,7 +228,7 @@ const VoteScreen = ({ navigation }) => {
 
   const submitVoteForPosition = async (candidateId, positionId) => {
     try {
-      const response = await fetch('http://10.0.0.34:8000/api/votes/', {
+      const response = await fetch('http://192.168.1.8:8000/api/votes/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -301,39 +301,44 @@ const VoteScreen = ({ navigation }) => {
           <View style={styles.modalContainer}>
             <Text style={styles.positionTitle}>{expandedPosition && expandedPosition.toUpperCase()}</Text>
             <ScrollView style={styles.candidatesList}>
-              {expandedPosition && candidatesByPosition[expandedPosition]
-                .filter(candidate => {
-                  const hasValidName = (candidate.first_name && candidate.first_name.trim() !== '') || (candidate.last_name && candidate.last_name.trim() !== '') || (candidate.name && candidate.name.trim() !== '');
-                  return hasValidName || (candidate.id === null); // keep Abstain option
-                })
-                .map(candidate => {
-                  const isAbstain = candidate.name && candidate.name.toLowerCase().includes('abstain');
-                  const imageSource = isAbstain
-                    ? require('../assets/abstain.png')
-                    : candidate.photo
-                      ? { uri: candidate.photo }
-                      : candidate.image
-                        ? { uri: candidate.image }
-                        : require('../assets/abstain.png');
+{expandedPosition && candidatesByPosition[expandedPosition]
+  .filter(candidate => {
+    const hasValidName = (candidate.first_name && candidate.first_name.trim() !== '') || (candidate.last_name && candidate.last_name.trim() !== '') || (candidate.name && candidate.name.trim() !== '');
+    return hasValidName || (candidate.id === null); // keep Abstain option
+  })
+  .sort((a, b) => {
+    if (a.id === null && b.id !== null) return 1;
+    if (b.id === null && a.id !== null) return -1;
+    return 0;
+  })
+  .map(candidate => {
+    const isAbstain = candidate.name && candidate.name.toLowerCase().includes('abstain');
+    const imageSource = isAbstain
+      ? require('../assets/abstain.png')
+      : candidate.photo
+        ? { uri: candidate.photo }
+        : candidate.image
+          ? { uri: candidate.image }
+          : require('../assets/abstain.png');
 
-                  const candidateName = (candidate.first_name && candidate.first_name.trim() !== '' ? candidate.first_name : '') +
-                    (candidate.last_name && candidate.last_name.trim() !== '' ? ` ${candidate.last_name}` : '');
+    const candidateName = (candidate.first_name && candidate.first_name.trim() !== '' ? candidate.first_name : '') +
+      (candidate.last_name && candidate.last_name.trim() !== '' ? ` ${candidate.last_name}` : '');
 
-                  const displayName = candidateName.trim() !== '' ? candidateName.trim() : (candidate.name || 'Unknown Candidate');
+    const displayName = candidateName.trim() !== '' ? candidateName.trim() : (candidate.name || 'Unknown Candidate');
 
-                  const isSelected = tempSelectedCandidate === candidate.id || (candidate.id === null && tempSelectedCandidate === null);
+    const isSelected = tempSelectedCandidate === candidate.id || (candidate.id === null && tempSelectedCandidate === null);
 
-                  return (
-                    <TouchableOpacity
-                      key={candidate.id === null ? 'abstain' : candidate.id}
-                      style={[styles.candidateBox, isSelected && styles.selectedCandidateBox]}
-                      onPress={() => setTempSelectedCandidate(candidate.id)}
-                    >
-                      <Image source={imageSource} style={styles.candidateImage} />
-                      <Text style={[styles.candidateName, { marginLeft: 10 }]}>{candidateName}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
+    return (
+      <TouchableOpacity
+        key={candidate.id === null ? 'abstain' : candidate.id}
+        style={[styles.candidateBox, isSelected && styles.selectedCandidateBox]}
+        onPress={() => setTempSelectedCandidate(candidate.id)}
+      >
+        <Image source={imageSource} style={styles.candidateImage} />
+        <Text style={[styles.candidateName, { marginLeft: 10 }]}>{candidateName}</Text>
+      </TouchableOpacity>
+    );
+  })}
             </ScrollView>
             <View style={styles.modalButtons}>
               <TouchableOpacity style={styles.modalButton} onPress={closeModal}>

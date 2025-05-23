@@ -14,7 +14,7 @@ const NotificationScreen = ({ navigation }) => {
 
   const fetchVotedCandidates = async () => {
     try {
-      const response = await fetch('http://10.0.0.34:8000/api/votes/user_votes/', {
+      const response = await fetch('http://192.168.1.8:8000/api/votes/user_votes/', {
         headers: {
           Authorization: `Token ${token}`,
         },
