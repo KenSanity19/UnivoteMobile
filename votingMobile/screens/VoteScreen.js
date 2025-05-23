@@ -60,7 +60,27 @@ const VoteScreen = ({ navigation }) => {
           groupedCandidates[posName].push(candidate);
         });
 
-        setPositions(Object.keys(groupedCandidates));
+        // Reorder positions to have specified positions first
+        const priorityPositions = ['President', 'Vice-president', 'Secretary', 'Treasurer', 'Class Representation'];
+        const allPositions = Object.keys(groupedCandidates);
+        const sortedPositions = [];
+
+        // Add priority positions if they exist in allPositions
+        priorityPositions.forEach(pos => {
+          const foundPos = allPositions.find(p => p.toLowerCase() === pos.toLowerCase());
+          if (foundPos) {
+            sortedPositions.push(foundPos);
+          }
+        });
+
+        // Add remaining positions that are not in priorityPositions
+        allPositions.forEach(pos => {
+          if (!priorityPositions.some(pri => pri.toLowerCase() === pos.toLowerCase())) {
+            sortedPositions.push(pos);
+          }
+        });
+
+        setPositions(sortedPositions);
         setCandidatesByPosition(groupedCandidates);
       } catch (error) {
         Alert.alert('Error', 'Failed to fetch candidates');
