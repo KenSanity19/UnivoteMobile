@@ -8,13 +8,30 @@ const ForgotPasswordScreen = ({ navigation }) => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  const handlePasswordReset = () => {
+  const handlePasswordReset = async () => {
     if (!email) {
       Alert.alert('Error', 'Invalid or empty email');
       return;
     }
-    // Show overlay instead of alert and navigation
-    setOverlayVisible(true);
+    try {
+      const response = await fetch('http://192.168.1.8:8000/api/forgot-password/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+      if (response.ok) {
+        Alert.alert('Success', 'Password reset email sent. Please check your email.');
+        // Optionally show overlay for new password input if desired
+        // setOverlayVisible(true);
+      } else {
+        const data = await response.json();
+        Alert.alert('Error', data.detail || 'Failed to send password reset email.');
+      }
+    } catch (error) {
+      Alert.alert('Error', 'Network error. Please try again later.');
+    }
   };
 
   const handleSubmitNewPassword = () => {
