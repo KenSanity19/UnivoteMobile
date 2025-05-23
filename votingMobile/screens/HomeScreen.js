@@ -31,9 +31,9 @@ const HomeScreen = ({ navigation }) => {
   useEffect(() => {
     if (!poll || !poll.date_ended) return;
 
-    // Set endDate to poll.date_ended at 23:59:59 local time
-    const endDateStr = poll.date_ended + 'T23:59:59';
-    const endDate = new Date(endDateStr).getTime();
+    // Parse poll.date_ended as local date and set endDate to 23:59:59 local time on that date
+    const [year, month, day] = poll.date_ended.split('-').map(Number);
+    const endDate = new Date(year, month - 1, day, 23, 59, 59).getTime();
 
     const timer = setInterval(() => {
       const now = new Date().getTime();
@@ -70,7 +70,13 @@ const HomeScreen = ({ navigation }) => {
       }
       const data = await response.json();
       if (data.length > 0) {
-        setPoll(data[0]); // Assuming the first poll is the latest
+        // Set poll with date_started and date_ended from API
+        const latestPoll = data[0];
+        setPoll({
+          title: latestPoll.title,
+          date_started: latestPoll.date_started,
+          date_ended: latestPoll.date_ended,
+        });
       }
     } catch (error) {
       console.error('Failed to fetch poll:', error);
@@ -120,7 +126,8 @@ const HomeScreen = ({ navigation }) => {
           <>
             <Text style={styles.countdownTitle}>{poll.title}</Text>
             <View style={styles.timerRow}>
-              {Object.keys(timeLeft).map((key) => (
+              {/* Display seconds last to match web app */}
+              {['days', 'hours', 'minutes', 'seconds'].map((key) => (
                 <View key={key} style={styles.timerBox}>
                   <Text style={styles.timerText}>{timeLeft[key]}</Text>
                   <Text style={styles.timerLabel}>{key.toUpperCase()}</Text>
