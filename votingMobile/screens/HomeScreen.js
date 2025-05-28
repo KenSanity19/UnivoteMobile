@@ -150,17 +150,21 @@ const HomeScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      {/* Header Image */}
-
       {/* Countdown Timer */}
       <View style={styles.countdownContainer}>
         {poll && poll.title ? (
           <>
-            <Text style={styles.countdownTitle}>{poll.title}</Text>
+            <Text style={styles.countdownTitle}>{poll.title.toUpperCase()}</Text>
             <View style={styles.timerRow}>
               {/* Display seconds last to match web app */}
-              {['days', 'hours', 'minutes', 'seconds'].map((key) => (
-                <View key={key} style={styles.timerBox}>
+              {['days', 'hours', 'minutes', 'seconds'].map((key, index, array) => (
+                <View
+                  key={key}
+                  style={[
+                    styles.timerBox,
+                    index !== array.length - 1 && { marginRight: 10 },
+                  ]}
+                >
                   <Text style={styles.timerText}>{timeLeft[key]}</Text>
                   <Text style={styles.timerLabel}>{key.toUpperCase()}</Text>
                 </View>
@@ -168,13 +172,13 @@ const HomeScreen = ({ navigation }) => {
             </View>
           </>
         ) : (
-          <Text style={styles.countdownTitle}>No active election</Text>
+          <Text style={styles.countdownTitle}>NO ACTIVE ELECTION</Text>
         )}
       </View>
 
       {/* Scrollable Sections */}
       <ScrollView style={styles.content}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: 150 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: 250 }}>
           {/* HOW TO VOTE */}
           <TouchableOpacity
             style={{
