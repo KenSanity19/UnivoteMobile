@@ -25,7 +25,6 @@ const HomeScreen = ({ navigation }) => {
   });
 
   const [expandedSections, setExpandedSections] = useState({
-    accessibility: false,
   });
 
   const [candidates, setCandidates] = useState([]);
@@ -35,6 +34,9 @@ const HomeScreen = ({ navigation }) => {
 
   // New state for user voting status
   const [votingStatus, setVotingStatus] = useState(null);
+
+  // New state for voting status overlay visibility
+  const [votingStatusOverlayVisible, setVotingStatusOverlayVisible] = useState(false);
 
   const fetchVotingStatus = async () => {
     try {
@@ -172,29 +174,41 @@ const HomeScreen = ({ navigation }) => {
 
       {/* Scrollable Sections */}
       <ScrollView style={styles.content}>
-        {/* HOW TO VOTE */}
-        <TouchableOpacity
-          style={styles.section}
-          onPress={() => navigation.navigate('Guide')}
-        >
-          <Icon name="pencil" size={20} color="black" />
-          <Text style={styles.sectionText}>HOW TO VOTE?</Text>
-          <Icon name="chevron-right" size={15} color="black" />
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: 150 }}>
+          {/* HOW TO VOTE */}
+          <TouchableOpacity
+            style={{
+              width: 150,
+              height: 150,
+              backgroundColor: '#f4a300', // orange
+              margin: 10,
+              borderRadius: 10,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+            onPress={() => navigation.navigate('Guide')}
+          >
+            <Icon name="pencil" size={40} color="black" style={{ marginBottom: 10, transform: [{ rotate: '-15deg' }] }} />
+            <Text style={{ fontWeight: 'bold', fontSize: 18, textAlign: 'center', color: 'black' }}>HOW TO VOTE?</Text>
+          </TouchableOpacity>
 
-        {/* LIST OF CANDIDATES */}
-        <TouchableOpacity
-          style={styles.section}
-          onPress={openCandidatesOverlay}
-        >
-          <Icon name="users" size={20} color="black" />
-          <Text style={styles.sectionText}>LIST OF CANDIDATES</Text>
-          <Icon
-            name={candidatesOverlayVisible ? 'chevron-up' : 'chevron-down'}
-            size={15}
-            color="black"
-          />
-        </TouchableOpacity>
+          {/* LIST OF CANDIDATES */}
+          <TouchableOpacity
+            style={{
+              width: 150,
+              height: 150,
+              backgroundColor: '#f04e00', // red-orange
+              margin: 10,
+              borderRadius: 10,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+            onPress={openCandidatesOverlay}
+          >
+            <Icon name="users" size={40} color="black" style={{ marginBottom: 10 }} />
+            <Text style={{ fontWeight: 'bold', fontSize: 18, textAlign: 'center', color: 'black' }}>LIST OF CANDIDATES</Text>
+          </TouchableOpacity>
+        </View>
 
         {/* Candidates Overlay Modal */}
         <Modal
@@ -311,50 +325,99 @@ const HomeScreen = ({ navigation }) => {
           </View>
         </Modal>
 
-        {/* ACCESSIBILITY */}
-        <TouchableOpacity
-          style={styles.section}
-          onPress={() => toggleSection('accessibility')}
-        >
-          <Icon name="wheelchair" size={20} color="black" />
-          <Text style={styles.sectionText}>ACCESSIBILITY</Text>
-          <Icon
-            name={expandedSections.accessibility ? 'chevron-up' : 'chevron-down'}
-            size={15}
-            color="black"
-          />
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: 10 }}>
+          {/* STATUS */}
+          <TouchableOpacity
+            style={{
+              width: 150,
+              height: 150,
+              backgroundColor: '#3cb300', // green
+              margin: 10,
+              borderRadius: 10,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+            onPress={() => setVotingStatusOverlayVisible(true)}
+          >
+            <Icon name="check-circle" size={40} color="black" style={{ marginBottom: 10 }} />
+            <Text style={{ fontWeight: 'bold', fontSize: 18, textAlign: 'center', color: 'black' }}>STATUS</Text>
+          </TouchableOpacity>
 
-      {expandedSections.accessibility && (
-          <View style={styles.expandedContent}>
-            <Text>
-              This app supports screen readers, high contrast mode, and large
-              text for better accessibility.
-            </Text>
-          </View>
-        )}
+          {/* Voting Status Overlay Modal */}
+          <Modal
+            visible={votingStatusOverlayVisible}
+            animationType="slide"
+            transparent={true}
+            onRequestClose={() => setVotingStatusOverlayVisible(false)}
+          >
+            <View
+              style={{
+                flex: 1,
+                backgroundColor: 'rgba(0,0,0,0.5)',
+                justifyContent: 'center',
+                padding: 20,
+              }}
+            >
+              <View
+                style={{
+                  backgroundColor: 'white',
+                  borderRadius: 10,
+                  padding: 20,
+                  alignItems: 'center',
+                }}
+              >
+                <Text style={{ fontWeight: 'bold', fontSize: 20, marginBottom: 20 }}>
+                  Voting Status
+                </Text>
+                {votingStatus === 'voted' ? (
+                  <Text style={{ fontSize: 16, marginBottom: 20 }}>
+                    You have already voted.
+                  </Text>
+                ) : votingStatus === 'not_voted' ? (
+                  <Text style={{ fontSize: 16, marginBottom: 20 }}>
+                    You have not voted yet.
+                  </Text>
+                ) : votingStatus === 'Failed to load voting status' ? (
+                  <Text style={{ fontSize: 16, marginBottom: 20, color: 'red' }}>
+                    Failed to load voting status.
+                  </Text>
+                ) : (
+                  <Text style={{ fontSize: 16, marginBottom: 20 }}>
+                    Loading voting status...
+                  </Text>
+                )}
+                <TouchableOpacity
+                  onPress={() => setVotingStatusOverlayVisible(false)}
+                  style={{
+                    backgroundColor: '#3cb300',
+                    paddingVertical: 10,
+                    paddingHorizontal: 20,
+                    borderRadius: 5,
+                  }}
+                >
+                  <Text style={{ color: 'white', fontWeight: 'bold' }}>Close</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </Modal>
 
-        {/* USER VOTING STATUS */}
-        <TouchableOpacity
-          style={styles.section}
-          onPress={() => navigation.navigate('VotingStatus')}
-        >
-          <Icon name="check-circle" size={20} color="black" />
-          <Text style={styles.sectionText}>
-            {votingStatus ? `Your Voting Status: ${votingStatus}` : 'Loading Voting Status...'}
-          </Text>
-          <Icon name="chevron-right" size={15} color="black" />
-        </TouchableOpacity>
-
-        {/* QUICK LINK TO RESULTS */}
-        <TouchableOpacity
-          style={styles.section}
-          onPress={() => Linking.openURL('http://192.168.1.8:8000/leaderboard/')}
-        >
-          <Icon name="bar-chart" size={20} color="black" />
-          <Text style={styles.sectionText}>Voting Results</Text>
-          <Icon name="chevron-right" size={15} color="black" />
-        </TouchableOpacity>
+          {/* RESULTS */}
+          <TouchableOpacity
+            style={{
+              width: 150,
+              height: 150,
+              backgroundColor: '#1b3a6f', // dark blue
+              margin: 10,
+              borderRadius: 10,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+            onPress={() => Linking.openURL('http://192.168.1.8:8000/leaderboard/')}
+          >
+            <Icon name="bar-chart" size={40} color="white" style={{ marginBottom: 10 }} />
+            <Text style={{ fontWeight: 'bold', fontSize: 18, textAlign: 'center', color: 'white' }}>RESULTS</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
 
       {/* Footer Navigation */}
