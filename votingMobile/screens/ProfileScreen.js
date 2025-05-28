@@ -36,6 +36,13 @@ const ProfileScreen = ({ navigation }) => {
         }
         const data = await response.json();
         setProfile(data);
+        if (data.photo) {
+          let photoUrl = data.photo;
+          if (!photoUrl.startsWith('http')) {
+            photoUrl = 'http://192.168.1.8:8000' + photoUrl;
+          }
+          setImageUri(photoUrl);
+        }
       } catch (error) {
         Alert.alert('Error', 'Failed to fetch profile');
         console.error(error);
@@ -99,21 +106,21 @@ const ProfileScreen = ({ navigation }) => {
           <Text style={styles.buttonText}>Change profile picture</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.editProfileButton} onPress={() => setIsEditOverlayVisible(true)}>
-          <Icon name="pencil" size={14} color="black" />
+          <Icon name="pencil" size={25} color="black" />
           <Text style={styles.editProfileText}> Edit Profile</Text>
         </TouchableOpacity>
-        <Text style={[styles.nameStudentEmailText, styles.namePosition]}>
-          <Text style={styles.label}>Name: </Text>
+        <View style={styles.infoSection}>
+          <Text style={styles.label}>Name:</Text>
           <Text style={styles.nameValue}>{profile.first_name} {profile.last_name}</Text>
-        </Text>
-        <Text style={[styles.nameStudentEmailText, styles.studentEmailAlign]}>
-          <Text style={styles.label}>Student ID: </Text>
+        </View>
+        <View style={styles.infoSection}>
+          <Text style={styles.label}>Student ID:</Text>
           <Text style={styles.nameValue}>{profile.student_id || 'N/A'}</Text>
-        </Text>
-        <Text style={[styles.nameStudentEmailText, styles.emailPosition]}>
-          <Text style={styles.label}>Email: </Text>
+        </View>
+        <View style={styles.infoSection}>
+          <Text style={styles.label}>Email:</Text>
           <Text style={styles.nameValue}>{profile.email}</Text>
-        </Text>
+        </View>
         {/* Verified text removed as per user request */}
       </View>
 
