@@ -7,14 +7,19 @@ import {
   Image,
   Modal,
   Pressable,
+  Linking,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import styles from './styles/HomeScreenStyles';
+import { useContext } from 'react';
+import { AuthContext } from '../contexts/AuthContext';
+
 
 const HomeScreen = ({ navigation }) => {
+  const { token } = useContext(AuthContext);
+
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
-    hours: 0,
     minutes: 0,
     seconds: 0,
   });
@@ -27,6 +32,31 @@ const HomeScreen = ({ navigation }) => {
   const [candidatesOverlayVisible, setCandidatesOverlayVisible] = useState(false);
 
   const [poll, setPoll] = useState(null);
+
+  // New state for user voting status
+  const [votingStatus, setVotingStatus] = useState(null);
+
+  const fetchVotingStatus = async () => {
+    try {
+      const response = await fetch('http://192.168.1.8:8000/api/users/vote_status/', {
+        headers: {
+          Authorization: `Token ${token}`,
+        },
+      });
+      if (!response.ok) {
+        throw new Error('Network response was not ok: ' + response.status);
+      }
+      const data = await response.json();
+      setVotingStatus(data.status);
+    } catch (error) {
+      console.error('Failed to fetch voting status:', error);
+      setVotingStatus('Failed to load voting status');
+    }
+  };
+
+  useEffect(() => {
+    fetchVotingStatus();
+  }, []);
 
   useEffect(() => {
     if (!poll || !poll.date_ended) return;
@@ -295,7 +325,7 @@ const HomeScreen = ({ navigation }) => {
           />
         </TouchableOpacity>
 
-        {expandedSections.accessibility && (
+      {expandedSections.accessibility && (
           <View style={styles.expandedContent}>
             <Text>
               This app supports screen readers, high contrast mode, and large
@@ -303,11 +333,34 @@ const HomeScreen = ({ navigation }) => {
             </Text>
           </View>
         )}
+
+        {/* USER VOTING STATUS */}
+        <TouchableOpacity
+          style={styles.section}
+          onPress={() => navigation.navigate('VotingStatus')}
+        >
+          <Icon name="check-circle" size={20} color="black" />
+          <Text style={styles.sectionText}>
+            {votingStatus ? `Your Voting Status: ${votingStatus}` : 'Loading Voting Status...'}
+          </Text>
+          <Icon name="chevron-right" size={15} color="black" />
+        </TouchableOpacity>
+
+        {/* QUICK LINK TO RESULTS */}
+        <TouchableOpacity
+          style={styles.section}
+          onPress={() => Linking.openURL('http://192.168.1.8:8000/leaderboard/')}
+        >
+          <Icon name="bar-chart" size={20} color="black" />
+          <Text style={styles.sectionText}>Voting Results</Text>
+          <Icon name="chevron-right" size={15} color="black" />
+        </TouchableOpacity>
       </ScrollView>
 
       {/* Footer Navigation */}
       <View style={styles.bottomNav}>
         {[
+
           { name: 'home', label: 'Home', action: () => navigation.navigate('Home') },
           { name: 'hand-pointer-o', label: 'Vote', action: () => navigation.navigate('Vote') },
           { name: 'bell', label: 'Notification', action: () => navigation.navigate('Notification') },
