@@ -140,8 +140,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     padding: 15,
     backgroundColor: '#D9D9D9',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
   },
   navButton: { alignItems: 'center' },
   navText: { fontSize: 12 },
