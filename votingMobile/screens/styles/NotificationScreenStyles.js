@@ -61,15 +61,15 @@ const styles = StyleSheet.create({
   notificationOverlayContainer: {
     backgroundColor: '#fff',
     marginHorizontal: 20,
-    marginTop: -120,
     borderRadius: 20,
-    paddingVertical: 20,
     paddingHorizontal: 20,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.05,
     shadowRadius: 3,
     elevation: 10,
+    marginTop: 20,
+    marginBottom: 30,
   },
   dayGroup: {
     marginBottom: 20,

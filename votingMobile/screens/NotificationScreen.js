@@ -11,7 +11,7 @@ const NotificationScreen = ({ navigation }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedNotification, setSelectedNotification] = useState(null);
   const [fetchedVotedCandidates, setFetchedVotedCandidates] = useState(null);
-
+ 
   const fetchVotedCandidates = async () => {
     try {
       const response = await fetch('http://192.168.1.8:8000/api/votes/user_votes/', {
