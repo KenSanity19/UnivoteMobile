@@ -253,74 +253,75 @@ const HomeScreen = ({ navigation }) => {
               </View>
               <ScrollView>
                 {candidates.length > 0 ? (
-                  Object.entries(
-                    candidates.reduce((acc, candidate) => {
+                  (() => {
+                    const positionOrder = ['President', 'Vice-president', 'Secretary', 'Treasurer'];
+                    const groupedCandidates = candidates.reduce((acc, candidate) => {
                       if (candidate.last_name === 'Abstain') return acc;
                       const posName = candidate.position?.name || 'No Position';
                       if (!acc[posName]) acc[posName] = [];
                       acc[posName].push(candidate);
                       return acc;
-                    }, {})
-                  ).map(([position, candidatesList]) => (
-                    <View key={position} style={{ marginBottom: 10 }}>
-                      <Text style={{ fontWeight: 'bold', fontSize: 16 }}>
-                        {position}
-                      </Text>
-                      {candidatesList.map((candidate, idx) => (
-                        <View
-                          key={idx}
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            marginVertical: 2,
-                            justifyContent: 'space-between',
-                          }}
-                        >
-                          <View
-                            style={{ flexDirection: 'row', alignItems: 'center' }}
-                          >
-                            {candidate.photo ? (
-                              <Image
-                                source={{ uri: candidate.photo }}
-                                style={{
-                                  width: 40,
-                                  height: 40,
-                                  borderRadius: 20,
-                                  marginRight: 10,
-                                }}
-                              />
-                            ) : (
-                              <View
-                                style={{
-                                  width: 40,
-                                  height: 40,
-                                  borderRadius: 20,
-                                  marginRight: 10,
-                                  backgroundColor: '#ccc',
-                                }}
-                              />
-                            )}
-                            <Text>
-                              - {candidate.first_name} {candidate.last_name}
-                            </Text>
-                          </View>
-                          <TouchableOpacity
-                            style={{
-                              backgroundColor: '#002D62',
-                              paddingVertical: 5,
-                              paddingHorizontal: 10,
-                              borderRadius: 5,
-                            }}
-                            onPress={() => {
-                              navigation.navigate('CandidatesInfo', { candidate });
-                            }}
-                          >
-                            <Text style={{ color: 'white' }}>View</Text>
-                          </TouchableOpacity>
+                    }, {});
+                    const sortedPositions = Object.keys(groupedCandidates).sort((a, b) => {
+                      const lowerA = a.toLowerCase();
+                      const lowerB = b.toLowerCase();
+                      const lowerPositionOrder = positionOrder.map(pos => pos.toLowerCase());
+                      const indexA = lowerPositionOrder.indexOf(lowerA);
+                      const indexB = lowerPositionOrder.indexOf(lowerB);
+                      if (indexA === -1 && indexB === -1) return lowerA.localeCompare(lowerB);
+                      if (indexA === -1) return 1;
+                      if (indexB === -1) return -1;
+                      return indexA - indexB;
+                    });
+                    return sortedPositions.map((position) => (
+                      <View key={position} style={{ marginBottom: 20 }}>
+                        <Text style={{ fontWeight: 'bold', fontSize: 16, marginBottom: 8, color: '#f4a300' }}>
+                          {position}
+                        </Text>
+                        {/* Table Header */}
+                        <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: '#ccc', paddingBottom: 6, marginBottom: 6 }}>
+                          <Text style={{ flex: 3, fontWeight: 'bold' }}>Name</Text>
+                          <Text style={{ flex: 1, fontWeight: 'bold', textAlign: 'center' }}>Action</Text>
                         </View>
-                      ))}
-                    </View>
-                  ))
+                        {/* Table Rows */}
+                        {groupedCandidates[position].map((candidate, idx) => (
+                          <View
+                            key={idx}
+                            style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#eee' }}
+                          >
+                            <View style={{ flex: 3, flexDirection: 'row', alignItems: 'center' }}>
+                              {candidate.photo ? (
+                                <Image
+                                  source={{ uri: candidate.photo }}
+                                  style={{ width: 30, height: 30, borderRadius: 15, marginRight: 8 }}
+                                />
+                              ) : (
+                                <View
+                                  style={{ width: 30, height: 30, borderRadius: 15, marginRight: 8, backgroundColor: '#ccc' }}
+                                />
+                              )}
+                              <Text>{candidate.first_name} {candidate.last_name}</Text>
+                            </View>
+                            <TouchableOpacity
+                              style={{
+                                flex: 1,
+                                backgroundColor: '#002D62',
+                                paddingVertical: 5,
+                                paddingHorizontal: 10,
+                                borderRadius: 5,
+                                alignItems: 'center',
+                              }}
+                              onPress={() => {
+                                navigation.navigate('CandidatesInfo', { candidate });
+                              }}
+                            >
+                              <Text style={{ color: 'white' }}>View</Text>
+                            </TouchableOpacity>
+                          </View>
+                        ))}
+                      </View>
+                    ));
+                  })()
                 ) : (
                   <Text>Loading candidates...</Text>
                 )}
